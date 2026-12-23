@@ -49,11 +49,26 @@ struct Night: View {
                     }.buttonStyle(.borderless)
                     Text("Keep Daybreak open while listening.").font(.footnote)
                 }
+                Section("Morning habits") {
+                    let days = Set(clock.history.filter { $0.habit != nil }.map { Calendar.current.startOfDay(for: $0.at) })
+                    HStack {
+                        ForEach((0...6).reversed(), id: \.self) { i in
+                            let day = Calendar.current.date(byAdding: .day, value: -i, to: Date()) ?? Date()
+                            VStack {
+                                Text(day.formatted(.dateTime.weekday(.narrow))).font(.caption)
+                                Image(systemName: days.contains(Calendar.current.startOfDay(for: day)) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(.gold)
+                            }.frame(maxWidth: .infinity)
+                        }
+                    }
+                    Text("Complete a Habit mission to mark the day.").font(.footnote)
+                }
                 Section("Wake-up history") {
                     if clock.history.isEmpty { Text("Complete an alarm to see your morning history.") }
                     ForEach(clock.history.prefix(14)) { entry in
                         VStack(alignment: .leading) {
                             Text(entry.at.formatted(date: .abbreviated, time: .shortened))
+                            if let habit = entry.habit { Text(habit).font(.subheadline).foregroundStyle(.gold) }
                             Text("\(entry.count) missions · \(entry.snoozes) snoozes").font(.caption)
                         }
                     }

@@ -3,6 +3,37 @@ import Vision
 import CryptoKit
 
 enum Fingerprint {
+    static func color(_ image: CGImage) -> String? {
+        var rgba = [UInt8](repeating: 0, count: 4 * 16 * 16)
+        let ok = rgba.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: 16, height: 16, bitsPerComponent: 8,
+                    bytesPerRow: 64, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: 16, height: 16))
+            return true
+        }
+        guard ok else { return nil }
+        var counts = [Int](repeating: 0, count: 4)
+        for y in 4..<12 {
+            for x in 4..<12 {
+                let i = (16*y + x) * 4
+                if let index = classify(Int(rgba[i]), Int(rgba[i+1]), Int(rgba[i+2])) { counts[index] += 1 }
+            }
+        }
+        guard let index = counts.firstIndex(where: { $0 >= 34 }) else { return nil }
+        return Mission.colors[index]
+    }
+
+    static func classify(_ r: Int, _ g: Int, _ b: Int) -> Int? {
+        if max(r,g,b) < 55 || max(r,g,b) - min(r,g,b) < 36 { return nil }
+        if min(r,g) - b > 35 && abs(r-g) < 60 { return 1 }
+        if r - max(g,b) > 25 { return 0 }
+        if g - max(r,b) > 18 { return 2 }
+        if b - max(r,g) > 25 { return 3 }
+        return nil
+    }
+
     static func value(_ image: CGImage, barcode: Bool) -> String? {
         if barcode {
             let request = VNDetectBarcodesRequest()
@@ -61,7 +92,8 @@ struct Camera: UIViewControllerRepresentable {
         func imagePickerController(_ picker: UIImagePickerController,
                      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             let image = (info[.originalImage] as? UIImage)?.cgImage
-            owner.onValue(image.flatMap { Fingerprint.value($0, barcode: owner.kind == .barcode) })
+            owner.onValue(image.flatMap { owner.kind == .hunt ? Fingerprint.color($0) :
+                Fingerprint.value($0, barcode: owner.kind == .barcode) })
             owner.dismiss()
         }
     }

@@ -45,6 +45,14 @@ final class RoutineTests: XCTestCase {
         XCTAssertEqual(item.next(after: monday, calendar: cal), monday.addingTimeInterval(7*86400))
     }
 
+    func testHuntRejectsNeutralColors() {
+        XCTAssertNil(Fingerprint.classify(220, 220, 220))
+        XCTAssertEqual(Fingerprint.classify(220, 50, 25), 0)
+        XCTAssertEqual(Fingerprint.classify(240, 205, 30), 1)
+        XCTAssertEqual(Fingerprint.classify(30, 159, 60), 2)
+        XCTAssertEqual(Fingerprint.classify(20, 56, 210), 3)
+    }
+
     func testCounterRejectsSustainedPeaks() {
         var c = MovementCounter()
         XCTAssertTrue(c.sample(2, at: 0, for: .shake))

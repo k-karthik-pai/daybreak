@@ -23,6 +23,7 @@ struct Wake: Codable, Identifiable {
     let at: Date
     let snoozes: Int
     let count: Int
+    var habit: String?
 }
 
 @MainActor
@@ -177,7 +178,8 @@ final class Clock: ObservableObject {
         audio = nil
         defaults.removeObject(forKey: "active")
         if !snooze {
-            history = Array(([Wake(at: Date(), snoozes: item.snoozes, count: item.missions.count)] + history).prefix(60))
+            history = Array(([Wake(at: Date(), snoozes: item.snoozes, count: item.missions.count,
+                                   habit: item.missions.contains(.habit) ? item.habit : nil)] + history).prefix(60))
         }
         alarms[index] = item
         persist()

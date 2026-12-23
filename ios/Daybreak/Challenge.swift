@@ -74,6 +74,9 @@ private struct TaskCard: View {
     @State private var showing = true
     @State private var round = 0
     @State private var progress = 0
+    @State private var color = Mission.colors.randomElement() ?? "Blue"
+    @State private var deadline = Date.now.addingTimeInterval(60)
+    @State private var extensions = 0
     @State private var camera = false
     @State private var motion = CMMotionManager()
     @State private var counter = MovementCounter()
@@ -116,22 +119,45 @@ private struct TaskCard: View {
             case .shake, .walk, .squat:
                 Text("\(progress) / \(target)").font(.largeTitle.monospacedDigit())
                 ProgressView(value: Double(progress), total: Double(target))
-            case .photo, .barcode:
+            case .photo, .barcode, .hunt:
+                if kind == .hunt {
+                    Text("Find something " + color.lowercased()).font(.title2.bold())
+                    TimelineView(.periodic(from: .now, by: 1)) { time in
+                        Text("\(max(0, Int(deadline.timeIntervalSince(time.date)))) seconds left")
+                            .font(.headline.monospacedDigit())
+                    }
+                    HStack {
+                        Button("Shuffle") { shuffle() }
+                        Button("+10 seconds") {
+                            deadline = max(deadline, Date()).addingTimeInterval(10)
+                            extensions += 1
+                        }.disabled(extensions >= 5)
+                    }
+                }
                 Button("Open camera") {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true }
                     else { message = "Camera unavailable. You can switch to math." }
                 }.buttonStyle(.borderedProminent)
+            case .habit:
+                Text(item.habit ?? "Drink a glass of water").font(.title2)
+                Button("Habit complete", action: succeed).buttonStyle(.borderedProminent)
             case .tap:
                 Button("I’m up", action: succeed).buttonStyle(.borderedProminent)
             }
             if !message.isEmpty { Text(message).foregroundStyle(.orange) }
-            if [.shake,.walk,.squat,.photo,.barcode].contains(kind) {
+            if [.shake,.walk,.squat,.photo,.barcode,.hunt].contains(kind) {
                 Button("Use math instead", action: useMath)
             }
         }
         .padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
         .fullScreenCover(isPresented: $camera) {
             Camera(kind: kind) { value in
+                if kind == .hunt {
+                    if Date() >= deadline { shuffle(); message = "Time’s up. Try the new color." }
+                    else if value == color { succeed() }
+                    else { message = "Fill the center with the requested color." }
+                    return
+                }
                 let barcode = kind == .barcode
                 if let value, Fingerprint.matches(barcode ? item.code : item.scene, value, barcode: barcode) {
                     succeed()
@@ -162,6 +188,13 @@ private struct TaskCard: View {
             }
         }
         .onDisappear { motion.stopAccelerometerUpdates() }
+    }
+
+    private func shuffle() {
+        color = Mission.colors.filter { $0 != color }.randomElement() ?? "Blue"
+        deadline = Date.now.addingTimeInterval(60)
+        extensions = 0
+        message = ""
     }
 
     private func succeed() {

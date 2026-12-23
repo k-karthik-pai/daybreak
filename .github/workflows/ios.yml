@@ -1,11 +1,16 @@
 name: iOS
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: ${{ inputs.image }}
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v6
@@ -14,6 +19,11 @@ jobs:
       - name: Generate iPhone project
         working-directory: ios
         run: |
+          if [[ "${{ inputs.image }}" == "macos-15" ]]; then
+            DEVELOPER_DIR=$(python3 -c 'import glob; print(sorted(glob.glob("/Applications/Xcode_26*.app"))[-1] + "/Contents/Developer")')
+            export DEVELOPER_DIR
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
           xcodebuild -version
           command -v xcodegen || brew install xcodegen
           xcodegen generate

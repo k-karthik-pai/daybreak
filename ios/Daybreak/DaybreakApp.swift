@@ -250,6 +250,9 @@ struct Editor: View {
                     }
                 }
             }
+            if item.missions.contains(.habit) {
+                TextField("Your habit", text: Binding(get: { item.habit ?? "" }, set: { item.habit = $0 }))
+            }
             if item.missions.contains(.type) { TextField("Typing phrase", text: $item.phrase) }
             Picker("Difficulty", selection: $item.level) {
                 Text("Easy").tag(0)

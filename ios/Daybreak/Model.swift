@@ -2,10 +2,14 @@ import Foundation
 
 enum Mission: String, CaseIterable, Codable, Identifiable {
     case math = "Math", memory = "Memory", type = "Typing", shake = "Shake"
+    case hunt = "Color hunt"
+    case habit = "Habit"
     case walk = "Walk", squat = "Squats", barcode = "Barcode", photo = "Photo", tap = "Tap"
     var id: String { rawValue }
     var icon: String {
         switch self {
+        case .hunt: return "paintpalette.fill"
+        case .habit: return "checkmark.circle"
         case .math: return "plus.forwardslash.minus"
         case .memory: return "square.grid.3x3.fill"
         case .type: return "textformat"
@@ -19,6 +23,8 @@ enum Mission: String, CaseIterable, Codable, Identifiable {
     }
     var hint: String {
         switch self {
+        case .hunt: return "Find something of the requested color and fill the camera frame."
+        case .habit: return "Finish a small habit and track your streak."
         case .math: return "Solve a series of sums."
         case .memory: return "Recall a pattern of amber tiles."
         case .type: return "Retype your morning intention."
@@ -30,6 +36,7 @@ enum Mission: String, CaseIterable, Codable, Identifiable {
         case .tap: return "Dismiss with a tap."
         }
     }
+    static let colors = ["Red", "Yellow", "Green", "Blue"]
     var camera: Bool { self == .barcode || self == .photo }
     func target(_ level: Int) -> Int {
         switch self {
@@ -54,6 +61,7 @@ struct Routine: Identifiable, Codable, Equatable {
     var snooze = 5
     var check = 0
     var tone = "first_light"
+    var habit: String? = "Drink a glass of water"
     var phrase = "I am ready for the day"
     var code = "", scene = ""
     var guardEdits = false
@@ -66,6 +74,7 @@ struct Routine: Identifiable, Codable, Equatable {
     var valid: Bool {
         (1...5).contains(missions.count) && (!missions.contains(.barcode) || !code.isEmpty)
         && (!missions.contains(.photo) || !scene.isEmpty)
+        && (!missions.contains(.habit) || !(habit ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
         && (!missions.contains(.type) || !phrase.trimmingCharacters(in: .whitespaces).isEmpty)
     }
     var time: Date { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date() }

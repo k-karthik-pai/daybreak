@@ -15,6 +15,7 @@
 **/xcuserdata/
 **/DerivedData/
 ios/*.xcodeproj/
+ios/Daybreak-Info.plist
 artifacts/
 .scratch/
 __pycache__/

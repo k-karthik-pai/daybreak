@@ -11,7 +11,7 @@ targets:
     platform: iOS
     sources: [Daybreak]
     info:
-      path: build/Daybreak-Info.plist
+      path: Daybreak-Info.plist
       properties:
         NSAlarmKitUsageDescription: "Schedule your chosen wake-up times, snoozes and follow-up alarms."
         NSCameraUsageDescription: "Match a scene or a barcode for a wake-up mission on your device."
