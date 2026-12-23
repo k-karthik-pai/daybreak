@@ -1,10 +1,16 @@
 name: Capture iPhone store screenshots
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
 permissions:
   contents: read
 jobs:
   capture:
-    runs-on: macos-15
+    runs-on: ${{ inputs.image }}
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@v6
