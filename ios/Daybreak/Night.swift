@@ -8,6 +8,7 @@ struct Night: View {
     @AppStorage("rest") private var log = ""
     @AppStorage("reminder") private var reminder = false
     @AppStorage("bedDate") private var bedtime = Date.now.timeIntervalSince1970
+    @ObservedObject private var mic = NightRecorder.shared
     @State private var sound: AVAudioPlayer?
     @State private var timer = 15
     @State private var error = ""
@@ -25,6 +26,7 @@ struct Night: View {
                             let row = "\(Date.now.formatted(date: .abbreviated, time: .omitted)) · \(minutes/60)h \(minutes%60)m"
                             log = ([row] + log.components(separatedBy: "\n").filter { !$0.isEmpty }).prefix(14).joined(separator: "\n")
                             start = 0
+                            mic.stop()
                             stop()
                         } else { start = Date.now.timeIntervalSince1970 }
                     }
@@ -47,8 +49,10 @@ struct Night: View {
                         Spacer()
                         Button("Stop", action: stop).disabled(sound == nil)
                     }.buttonStyle(.borderless)
-                    Text("Keep Daybreak open while listening.").font(.footnote)
+                    .disabled(mic.active)
+                    Text("Playback stops when the timer ends or you leave Sleep.").font(.footnote)
                 }
+                NightClips(mic: mic, stopAmbient: stop)
                 Section("Morning habits") {
                     let days = Set(clock.history.filter { $0.habit != nil }.map { Calendar.current.startOfDay(for: $0.at) })
                     HStack {
@@ -106,6 +110,7 @@ struct Night: View {
     private func play(_ name: String) {
         stop()
         guard let url = Bundle.main.url(forResource: name, withExtension: "wav") else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
         sound = try? AVAudioPlayer(contentsOf: url)
         sound?.numberOfLoops = -1
         sound?.play()

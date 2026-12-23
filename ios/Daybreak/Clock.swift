@@ -153,6 +153,7 @@ final class Clock: ObservableObject {
     }
 
     private func play(_ item: Routine) {
+        NightRecorder.shared.stop()
         guard let url = Bundle.main.url(forResource: item.tone, withExtension: "wav") else { return }
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         audio = try? AVAudioPlayer(contentsOf: url)
