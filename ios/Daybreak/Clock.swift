@@ -248,6 +248,7 @@ final class Clock: ObservableObject {
         guard !saving, var item = ringing, let index = alarms.firstIndex(where: { $0.id == item.id }) else { return }
         saving = true
         defer { saving = false }
+        guard !snooze || item.canSnooze else { return }
         item.setFollowUp(at: Date(), isSnooze: snooze)
         if item.deferred != nil {
             do { try await schedule(item, deferred: true) }

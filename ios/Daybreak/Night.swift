@@ -11,6 +11,7 @@ struct Night: View {
     @ObservedObject private var mic = NightRecorder.shared
     @State private var sound: AVAudioPlayer?
     @State private var timer = 15
+    @State private var playing = ""
     @State private var error = ""
     @State private var stopTask: Task<Void, Never>?
     var body: some View {
@@ -41,15 +42,19 @@ struct Night: View {
                 Section("Sleep sounds") {
                     Picker("Stop after", selection: $timer) {
                         ForEach([5,15,30,60], id: \.self) { Text("\($0) min").tag($0) }
-                    }
-                    HStack {
-                        Button("Rain") { play("rain") }
-                        Spacer()
-                        Button("Surf") { play("surf") }
-                        Spacer()
-                        Button("Stop", action: stop).disabled(sound == nil)
-                    }.buttonStyle(.borderless)
-                    .disabled(mic.active)
+                    }.onChange(of: timer) { _, _ in if sound != nil { resetTimer() } }
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                        ForEach(["rain", "surf", "white_noise", "brown_noise"], id: \.self) { name in
+                            Button {
+                                if playing == name { stop() } else { play(name) }
+                            } label: {
+                                Label(name.replacingOccurrences(of: "_", with: " ").capitalized,
+                                      systemImage: playing == name ? "waveform" : "play.fill")
+                                    .frame(maxWidth: .infinity)
+                            }.buttonStyle(.bordered)
+                        }
+                    }.disabled(mic.active)
+                    if sound != nil { Button("Stop", action: stop) }
                     Text("Playback stops when the timer ends or you leave Sleep.").font(.footnote)
                 }
                 NightClips(mic: mic, stopAmbient: stop)
@@ -113,12 +118,21 @@ struct Night: View {
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         sound = try? AVAudioPlayer(contentsOf: url)
         sound?.numberOfLoops = -1
-        sound?.play()
+        guard sound?.play() == true else {
+            stop()
+            error = "Unable to play that sound."
+            return
+        }
+        playing = name
+        resetTimer()
+    }
+    private func resetTimer() {
+        stopTask?.cancel()
         let duration = timer
         stopTask = Task {
             try? await Task.sleep(for: .seconds(60 * duration))
             if !Task.isCancelled { stop() }
         }
     }
-    private func stop() { stopTask?.cancel(); sound?.stop(); sound = nil }
+    private func stop() { stopTask?.cancel(); sound?.stop(); sound = nil; playing = "" }
 }

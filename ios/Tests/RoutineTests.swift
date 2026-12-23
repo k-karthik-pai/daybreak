@@ -36,6 +36,57 @@ final class RoutineTests: XCTestCase {
         XCTAssertEqual(item.deferred, now.addingTimeInterval(300))
     }
 
+    func testMissionGoalsSurviveReorderAndCoding() throws {
+        var item = Routine()
+        item.missions = [.math,.walk,.type,.memory,.shake]
+        item.setGoal(.math, 1)
+        item.setGoal(.walk, 65)
+        item.setGoal(.type, 3)
+        item.missions.reverse()
+        item.level = 2
+        let saved = try JSONDecoder().decode(Routine.self, from: JSONEncoder().encode(item))
+        XCTAssertEqual(saved.target(.math), 1)
+        XCTAssertEqual(saved.target(.walk), 65)
+        XCTAssertEqual(saved.target(.type), 3)
+        XCTAssertEqual(saved.target(.shake), 36)
+        XCTAssertEqual(saved.target(.memory), 5)
+        item.setGoal(.walk, nil)
+        XCTAssertEqual(item.target(.walk), 40)
+    }
+
+    func testExistingAlarmDefaultsAndInvalidCounts() throws {
+        var item = try JSONDecoder().decode(Routine.self, from: JSONEncoder().encode(Routine()))
+        XCTAssertNil(item.goals)
+        XCTAssertEqual(item.maximumSnoozes, 3)
+        item.goals = ["Memory": 50, "Walk": 0, "Math": -2]
+        XCTAssertEqual(item.target(.memory), 3)
+        XCTAssertEqual(item.target(.walk), 10)
+        XCTAssertEqual(item.target(.math), 2)
+        item.missions = [.math, .math]
+        XCTAssertFalse(item.valid)
+    }
+
+    func testCustomSnoozeStopsAtLimitAndDoesNotChangeDeadline() throws {
+        var item = Routine()
+        item.snooze = 60
+        item.snoozeLimit = 1
+        item = try JSONDecoder().decode(Routine.self, from: JSONEncoder().encode(item))
+        XCTAssertTrue(item.canSnooze)
+        item.setFollowUp(at: now, isSnooze: true)
+        XCTAssertFalse(item.canSnooze)
+        item.setFollowUp(at: now.addingTimeInterval(5), isSnooze: true)
+        XCTAssertEqual(item.deferred, now.addingTimeInterval(3600))
+        XCTAssertEqual(item.snoozes, 1)
+        item.snoozeLimit = 0
+        item.snooze = 1
+        for _ in 0..<12 { item.setFollowUp(at: now, isSnooze: true) }
+        XCTAssertEqual(item.snoozes, 13)
+        XCTAssertEqual(item.deferred, now.addingTimeInterval(60))
+        XCTAssertTrue(item.canSnooze)
+        item.snooze = 0
+        XCTAssertFalse(item.canSnooze)
+    }
+
     func testRepeatWeekday() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 0)!

@@ -36,6 +36,28 @@ final class DaybreakUI: XCTestCase {
         XCTAssertTrue(quick.waitForExistence(timeout: 8))
     }
 
+    @MainActor func testCustomGoalInPractice() {
+        let app = XCUIApplication()
+        app.launch()
+        let add = app.buttons["Add alarm"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        add.tap()
+        let goals = app.buttons["Mission goals"]
+        XCTAssertTrue(goals.waitForExistence(timeout: 6))
+        if !goals.isHittable { app.swipeUp() }
+        goals.tap()
+        let stepper = app.steppers.firstMatch
+        XCTAssertTrue(stepper.waitForExistence(timeout: 6))
+        stepper.buttons["Increment"].tap()
+        app.buttons["Done"].tap()
+        let preview = app.buttons["Preview routine"]
+        if !preview.isHittable { app.swipeUp() }
+        preview.tap()
+        XCTAssertTrue(app.staticTexts["Problem 1 of 3"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        app.buttons["Cancel"].tap()
+    }
+
     @MainActor func testTapPreviewAndEditor() {
         let app = XCUIApplication()
         app.launch()

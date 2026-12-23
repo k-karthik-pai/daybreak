@@ -177,6 +177,7 @@ struct Editor: View {
     @State private var error = ""
     @State private var confirmDelete = false
     @State private var addingMission = false
+    @State private var adjustingGoals = false
     @State private var player: AVAudioPlayer?
     var body: some View {
         NavigationStack {
@@ -216,6 +217,7 @@ struct Editor: View {
             .confirmationDialog("Delete this alarm?", isPresented: $confirmDelete) {
                 Button("Delete", role: .destructive) { save(true) }
             }
+            .sheet(isPresented: $adjustingGoals) { GoalEditor(item: $item) }
             .sheet(isPresented: $addingMission) {
                 NavigationStack {
                     List(Mission.allCases.filter { !item.missions.contains($0) }) { kind in
@@ -262,6 +264,9 @@ struct Editor: View {
                 HStack {
                     Label(kind.rawValue, systemImage: kind.icon)
                     Spacer()
+                    if kind.goalLimit > 1 {
+                        Text(kind.goalLabel(item.target(kind))).font(.caption).foregroundStyle(.secondary)
+                    }
                     if kind.camera {
                         let empty = kind == .barcode ? item.code.isEmpty : item.scene.isEmpty
                         Button(empty ? "Register" : "Retake") {
@@ -271,6 +276,7 @@ struct Editor: View {
                     }
                     Button {
                         item.missions.removeAll { $0 == kind }
+                        item.setGoal(kind, nil)
                     } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
                 }
             }.onMove { item.missions.move(fromOffsets: $0, toOffset: $1) }
@@ -288,6 +294,11 @@ struct Editor: View {
                 Text("Medium").tag(1)
                 Text("Hard").tag(2)
             }
+            if item.missions.contains(where: { $0.goalLimit > 1 }) {
+                Button { adjustingGoals = true } label: {
+                    Label("Mission goals", systemImage: "slider.horizontal.3")
+                }
+            }
             Button("Preview routine") { player?.stop(); practice = true }.disabled(!item.valid)
         }
     }
@@ -295,7 +306,7 @@ struct Editor: View {
     private var options: some View {
         Section {
             Picker("Sound", selection: $item.tone) {
-                ForEach(["first_light","pulse","chimes","ember"], id: \.self) { tone in
+                ForEach(["first_light","pulse","chimes","ember","daylight","signal"], id: \.self) { tone in
                     Text(tone.replacingOccurrences(of: "_", with: " ").capitalized).tag(tone)
                 }
             }.onChange(of: item.tone) { _, value in
@@ -311,7 +322,14 @@ struct Editor: View {
                 Text("These effects begin when Daybreak opens. iOS controls the initial alert.").font(.footnote)
             }
             Picker("Snooze", selection: $item.snooze) {
-                ForEach([0,3,5,10], id: \.self) { n in Text(n == 0 ? "Off" : "\(n) min").tag(n) }
+                Text("Off").tag(0)
+                ForEach(1...60, id: \.self) { n in Text("\(n) min").tag(n) }
+            }.pickerStyle(.navigationLink)
+            if item.snooze > 0 {
+                Picker("Snooze limit", selection: Binding(get: { item.maximumSnoozes }, set: { item.snoozeLimit = $0 })) {
+                    ForEach(1...10, id: \.self) { n in Text(String(n)).tag(n) }
+                    Text("Unlimited").tag(0)
+                }
             }
             Picker("Wake-up check", selection: $item.check) {
                 ForEach([0,1,3,5,10], id: \.self) { n in Text(n == 0 ? "Off" : "\(n) min").tag(n) }
@@ -334,6 +352,41 @@ struct Editor: View {
             if !item.missions.contains(.barcode) { item.code = "" }
             if await clock.save(item, remove: remove) { dismiss() }
             else { error = clock.error ?? "Try again."; clock.error = nil }
+        }
+    }
+}
+
+private struct GoalEditor: View {
+    @Binding var item: Routine
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ForEach(item.missions.filter { $0.goalLimit > 1 }) { kind in
+                        Stepper(value: Binding(get: { item.target(kind) },
+                                               set: { item.setGoal(kind, $0) }),
+                                in: 1...kind.goalLimit) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(kind.rawValue).font(.headline)
+                                Text(kind.goalLabel(item.target(kind)))
+                                    .font(.subheadline.monospacedDigit())
+                                    .foregroundStyle(item.goals?[kind.rawValue] == nil ? Color.secondary : Color.gold)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .accessibilityIdentifier("goal-" + kind.rawValue)
+                    }
+                } footer: {
+                    Text("Gold counts stay fixed when you change difficulty. Other counts follow the difficulty setting.")
+                }
+                Button("Use difficulty defaults") { item.goals = nil }
+                    .disabled(item.goals?.isEmpty ?? true)
+            }
+            .navigationTitle("Mission goals")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
 }

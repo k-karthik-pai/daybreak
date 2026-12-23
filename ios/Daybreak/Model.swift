@@ -38,6 +38,32 @@ enum Mission: String, CaseIterable, Codable, Identifiable {
     }
     static let colors = ["Red", "Yellow", "Green", "Blue"]
     var camera: Bool { self == .barcode || self == .photo }
+    var goalLimit: Int {
+        switch self {
+        case .math: return 20
+        case .memory: return 8
+        case .walk: return 200
+        case .squat: return 30
+        case .shake: return 100
+        case .type: return 10
+        default: return 1
+        }
+    }
+
+    func goalLabel(_ count: Int) -> String {
+        let unit: String
+        switch self {
+        case .math: unit = "problem"
+        case .memory: unit = "tile"
+        case .walk: unit = "step"
+        case .squat: unit = "squat"
+        case .shake: unit = "shake"
+        case .type: unit = "phrase"
+        default: return ""
+        }
+        return String(count) + " " + unit + (count == 1 ? "" : "s")
+    }
+
     func target(_ level: Int) -> Int {
         switch self {
         case .math: return level + 2
@@ -59,6 +85,9 @@ struct Routine: Identifiable, Codable, Equatable {
     var missions: [Mission] = [.math]
     var level = 0
     var snooze = 5
+    // Optional keys preserve routines saved before per-mission goals and adjustable limits.
+    var goals: [String:Int]?
+    var snoozeLimit: Int?
     var check = 0
     var tone = "first_light"
     var habit: String? = "Drink a glass of water"
@@ -74,8 +103,32 @@ struct Routine: Identifiable, Codable, Equatable {
     var checkStart: Date?
     var snoozes = 0
     var summary: String { missions.map(\.rawValue).joined(separator: " → ") }
+    var maximumSnoozes: Int {
+        guard let value = snoozeLimit, (0...10).contains(value) else { return 3 }
+        return value
+    }
+    var canSnooze: Bool {
+        (1...60).contains(snooze) && (maximumSnoozes == 0 || snoozes < maximumSnoozes)
+    }
+    var snoozeLabel: String {
+        let title = "Snooze " + String(snooze) + " min"
+        return maximumSnoozes == 0 ? title : title + " · " + String(max(0, maximumSnoozes - snoozes)) + " left"
+    }
+    func target(_ kind: Mission) -> Int {
+        if let n = goals?[kind.rawValue], (1...kind.goalLimit).contains(n) { return n }
+        return kind.target(min(2, max(0, level)))
+    }
+    mutating func setGoal(_ kind: Mission, _ value: Int?) {
+        if let value, kind.goalLimit > 1, (1...kind.goalLimit).contains(value) {
+            if goals == nil { goals = [:] }
+            goals?[kind.rawValue] = value
+        } else {
+            goals?.removeValue(forKey: kind.rawValue)
+        }
+    }
     var valid: Bool {
-        (1...5).contains(missions.count) && (!missions.contains(.barcode) || !code.isEmpty)
+        (1...5).contains(missions.count) && Set(missions).count == missions.count
+        && (0...2).contains(level) && (0...60).contains(snooze) && (!missions.contains(.barcode) || !code.isEmpty)
         && (!missions.contains(.photo) || !scene.isEmpty)
         && (!missions.contains(.habit) || !(habit ?? "").trimmingCharacters(in: .whitespaces).isEmpty)
         && (!missions.contains(.type) || !phrase.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -105,6 +158,7 @@ struct Routine: Identifiable, Codable, Equatable {
     }
     mutating func setFollowUp(at now: Date, isSnooze: Bool) {
         if isSnooze {
+            guard canSnooze else { return }
             snoozes += 1
             deferred = now.addingTimeInterval(Double(snooze * 60))
             checkStart = nil

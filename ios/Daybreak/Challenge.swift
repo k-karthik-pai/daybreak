@@ -19,13 +19,13 @@ struct Challenge: View {
                             headline: done ? "Well done" : kind.rawValue,
                             detail: "Mission \(index + 1) of \(item.missions.count)")
                     if done {
-                        Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                        Button("Done") { dismiss() }.buttonStyle(.borderedProminent).foregroundStyle(.black)
                     } else {
                         TaskCard(kind: kind, item: item, fallback: fallback,
                                  useMath: { fallback = true }, complete: advance)
                             .id("\(index)-\(fallback)")
-                        if !preview && item.snooze > 0 && item.snoozes < 3 {
-                            Button("Snooze \(item.snooze) min · \(3 - item.snoozes) left") { finish(true) }
+                        if !preview && item.canSnooze {
+                            Button(item.snoozeLabel) { finish(true) }
                                 .buttonStyle(.bordered)
                         }
                     }
@@ -82,7 +82,8 @@ private struct TaskCard: View {
     @State private var counter = MovementCounter()
     @State private var finished = false
     private var level: Int { fallback ? max(1,item.level) : item.level }
-    private var target: Int { kind.target(level) }
+    // A recovery challenge must stay manageable even if the main math goal is very large.
+    private var target: Int { fallback ? kind.target(level) : item.target(kind) }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -90,12 +91,15 @@ private struct TaskCard: View {
             switch kind {
             case .math, .type:
                 if kind == .math { Text("Problem \(progress + 1) of \(target)").foregroundStyle(.secondary) }
+                if kind == .type && target > 1 {
+                    Text("Phrase \(progress + 1) of \(target)").foregroundStyle(.secondary)
+                }
                 Text(prompt).font(.title).foregroundStyle(.gold)
                 TextField("Your answer", text: $input)
                     .keyboardType(kind == .math ? .numberPad : .default)
                     .autocorrectionDisabled().textFieldStyle(.roundedBorder)
                     .onSubmit(check)
-                Button("Check answer", action: check).buttonStyle(.borderedProminent)
+                Button("Check answer", action: check).buttonStyle(.borderedProminent).foregroundStyle(.black)
             case .memory:
                 Text(showing ? "Memorize the pattern" : "Select the highlighted squares")
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3)) {
@@ -137,12 +141,12 @@ private struct TaskCard: View {
                 Button("Open camera") {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) { camera = true }
                     else { message = "Camera unavailable. You can switch to math." }
-                }.buttonStyle(.borderedProminent)
+                }.buttonStyle(.borderedProminent).foregroundStyle(.black)
             case .habit:
                 Text(item.habit ?? "Drink a glass of water").font(.title2)
-                Button("Habit complete", action: succeed).buttonStyle(.borderedProminent)
+                Button("Habit complete", action: succeed).buttonStyle(.borderedProminent).foregroundStyle(.black)
             case .tap:
-                Button("I’m up", action: succeed).buttonStyle(.borderedProminent)
+                Button("I’m up", action: succeed).buttonStyle(.borderedProminent).foregroundStyle(.black)
             }
             if !message.isEmpty { Text(message).foregroundStyle(.orange) }
             if [.shake,.walk,.squat,.photo,.barcode,.hunt].contains(kind) {
