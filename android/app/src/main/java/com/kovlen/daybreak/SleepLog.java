@@ -30,7 +30,9 @@ final class SleepLog {
 
     static void wake(Context c, AlarmEngine.Ring ring) {
         long seconds = Math.max(0, (System.currentTimeMillis() - ring.started) / 1000);
-        record(c, "wake", seconds + "s  ·  " + ring.alarm.routine().size() + " tasks  ·  " + ring.alarm.snoozes + " snoozes");
+        record(c, "wake", seconds + "s  ·  " + ring.alarm.routine().size()
+                + (ring.alarm.more.isEmpty() ? " task" : " tasks") + "  ·  " + ring.alarm.snoozes
+                + (ring.alarm.snoozes == 1 ? " snooze" : " snoozes"));
         if (ring.alarm.routine().contains(Alarm.Mission.HABIT)) habit(c);
         if (log(c).getLong("start", 0) > 0) toggleNight(c);
     }
@@ -50,7 +52,7 @@ final class SleepLog {
         int count = 0;
         java.time.LocalDate cursor = dates.contains(today.toString()) ? today : today.minusDays(1);
         while (dates.contains(cursor.minusDays(count).toString())) count++;
-        StringBuilder week = new StringBuilder(count + " days in a row   ·   ");
+        StringBuilder week = new StringBuilder(count + (count == 1 ? " day" : " days") + " in a row   ·   ");
         for (int i = 6; i >= 0; i--) week.append(dates.contains(today.minusDays(i).toString()) ? "✓  " : "·  ");
         return week.toString();
     }

@@ -208,8 +208,11 @@ final class Ui {
     }
 
     static final class Glyph extends View {
+        private static final int[] BAR_POSITIONS = {4, 8, 11, 16, 20};
         private final String icon;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        public Glyph(Context context) { this(context, "clock", AMBER); }
 
         Glyph(Context context, String icon, int color) {
             super(context);
@@ -314,7 +317,7 @@ final class Ui {
                     canvas.drawLine(8, 20, 16, 20, paint);
                     break;
                 case "BARCODE":
-                    for (int x : new int[]{4, 8, 11, 16, 20}) canvas.drawLine(x, 5, x, 19, paint);
+                    for (int x : BAR_POSITIONS) canvas.drawLine(x, 5, x, 19, paint);
                     break;
                 case "PHOTO":
                     canvas.drawRoundRect(3, 6, 21, 19, 2, 2, paint);
@@ -353,10 +356,22 @@ final class Ui {
     private static final class Sunrise extends FrameLayout {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF bounds = new RectF();
+        private Shader sky;
+        private Shader sun;
 
         Sunrise(Context context) {
             super(context);
             setWillNotDraw(false);
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            float center = w * .80f, horizon = h * .73f;
+            float radius = Math.min(h * .36f, w * .145f);
+            if (radius <= 0) return;
+            sky = new RadialGradient(center, horizon, radius * 3.5f,
+                    new int[]{0xff5a3428, 0xff28201f, 0xff1d1c20}, null, Shader.TileMode.CLAMP);
+            sun = new LinearGradient(center, horizon - radius, center, horizon,
+                    0xffffcf8e, 0xffdc7548, Shader.TileMode.CLAMP);
         }
 
         @Override protected void onDraw(Canvas canvas) {
@@ -367,8 +382,7 @@ final class Ui {
             float radius = Math.min(h * .36f, w * .145f);
             if (radius <= 0) return;
             paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new RadialGradient(center, horizon, radius * 3.5f,
-                    new int[]{0xff5a3428, 0xff28201f, 0xff1d1c20}, null, Shader.TileMode.CLAMP));
+            paint.setShader(sky);
             canvas.drawRect(0, 0, w, h, paint);
             paint.setShader(null);
             paint.setStrokeWidth(dp(getContext(), 1));
@@ -379,8 +393,7 @@ final class Ui {
                 canvas.drawArc(center - orbit, horizon - orbit, center + orbit, horizon + orbit, 180, 180, false, paint);
             }
             paint.setStyle(Paint.Style.FILL);
-            paint.setShader(new LinearGradient(center, horizon - radius, center, horizon,
-                    0xffffcf8e, 0xffdc7548, Shader.TileMode.CLAMP));
+            paint.setShader(sun);
             bounds.set(center - radius, horizon - radius, center + radius, horizon + radius);
             canvas.drawArc(bounds, 180, 180, true, paint);
             paint.setShader(null);

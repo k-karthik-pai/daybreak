@@ -1,0 +1,10 @@
+Daybreak
+Kovlen contributors
+
+The Android build uses ZXing Core 3.5.3 for barcode recognition, licensed
+under Apache 2.0. Its license and third-party notices are distributed under
+android/app/src/main/resources/META-INF as ZXing-LICENSE.txt and ZXing-NOTICE.txt.
+
+The Gradle wrapper is distributed under its upstream Apache 2.0 license.
+See https://github.com/gradle/gradle/blob/master/LICENSE and the notices
+in the wrapper scripts.

@@ -136,7 +136,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
             if (preview.isAvailable()) open(preview.getSurfaceTexture());
         } else {
-            message.setText("Allow camera access in Android settings to use this mission.");
+            message.setText(R.string.allow_camera);
             if (shutter != null) shutter.setEnabled(false);
         }
     }
@@ -147,7 +147,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
         try {
             int id = backCameraId();
             if (id < 0) {
-                message.setText("This device has no rear camera.");
+                message.setText(R.string.no_camera);
                 if (shutter != null) shutter.setEnabled(false);
                 return;
             }
@@ -171,7 +171,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
             camera.setParameters(parameters);
             List<String> flashes = parameters.getSupportedFlashModes();
             torch.setVisibility(flashes != null && flashes.contains(Camera.Parameters.FLASH_MODE_TORCH) ? View.VISIBLE : View.GONE);
-            torch.setText("Turn on torch");
+            torch.setText(R.string.torch_on);
             camera.setPreviewTexture(surface);
             camera.startPreview();
             resizePreview();
@@ -179,7 +179,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
             if (!photo) queueBarcode();
         } catch (IOException | RuntimeException error) {
             close();
-            message.setText("Camera unavailable. Close this screen and try again.");
+            message.setText(R.string.camera_unavailable);
             if (shutter != null) shutter.setEnabled(false);
         }
     }
@@ -237,7 +237,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
             camera.setParameters(params);
             torch.setText(on ? "Turn on torch" : "Turn off torch");
         } catch (RuntimeException error) {
-            message.setText("Torch unavailable on this device.");
+            message.setText(R.string.torch_unavailable);
         }
     }
 
@@ -254,7 +254,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
                 } else if (registration || digest(barcode).equals(reference)) {
                     succeed(digest(barcode));
                 } else {
-                    message.setText("That code doesn't match the saved reference.");
+                    message.setText(R.string.wrong_code);
                     preview.postDelayed(() -> { if (camera == owner) queueBarcode(); }, 500);
                 }
             });
@@ -302,7 +302,7 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
                     if (camera != owner || !resumed) return;
                     scanning = false;
                     if (match) succeed("");
-                    else message.setText("Try a stronger color in good light.");
+                    else message.setText(R.string.stronger_color);
                 });
                 return;
             }
@@ -313,8 +313,8 @@ public final class ScanActivity extends Activity implements TextureView.SurfaceT
                 if (camera != owner || !resumed) return;
                 scanning = false;
                 if (matched) succeed(registration ? PhotoReference.encode(signature) : "");
-                else message.setText(signature == null ? "Use more light or choose a scene with more detail."
-                        : "The scene didn't match. Try the same angle and distance.");
+                else message.setText(signature == null ? R.string.more_light
+                        : R.string.wrong_scene);
             });
         }));
     }

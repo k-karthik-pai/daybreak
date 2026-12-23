@@ -315,7 +315,7 @@ public final class RingActivity extends Activity implements SensorEventListener 
         entry(card, "Answer", InputType.TYPE_CLASS_NUMBER);
         submit(card, () -> {
             if (!Integer.toString(answer).equals(input.getText().toString().trim())) {
-                hint.setText("Try again.");
+                hint.setText(R.string.try_again);
                 input.selectAll();
                 return;
             }
@@ -357,7 +357,7 @@ public final class RingActivity extends Activity implements SensorEventListener 
         entry(card, "Enter the phrase", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         submit(card, () -> {
             if (challenge.equals(input.getText().toString().trim())) complete();
-            else hint.setText("The phrase doesn't match. Try again.");
+            else hint.setText(R.string.bad_phrase);
         });
     }
 
@@ -421,7 +421,7 @@ public final class RingActivity extends Activity implements SensorEventListener 
                 acceleration / SensorManager.GRAVITY_EARTH, SystemClock.elapsedRealtime())) return;
         int target = alarm.target(currentMission());
         completed++;
-        progressText.setText(completed + " / " + target);
+        progressText.setText(getString(R.string.progress, completed, target));
         progress.setProgress(completed);
         if (completed >= target) complete();
     }
@@ -494,7 +494,8 @@ public final class RingActivity extends Activity implements SensorEventListener 
         if (countdown == null) return;
         long left = deadline - SystemClock.elapsedRealtime();
         if (left <= 0) { shuffleColor(); render(); return; }
-        countdown.setText(getString(R.string.hunt_left, (left + 999) / 1000));
+        int seconds = (int) ((left + 999) / 1000);
+        countdown.setText(getResources().getQuantityString(R.plurals.hunt_left, seconds, seconds));
         handler.postDelayed(ticker, 500);
     }
 

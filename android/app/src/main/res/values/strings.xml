@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_alarm">Set an alarm to get started.</string>
+    <string name="confirm">I’m awake</string>
+    <string name="confirm_time">I’m awake  ·  %1$ds</string>
+    <string name="try_again">Try again.</string>
+    <string name="bad_phrase">The phrase doesn\'t match. Try again.</string>
+    <string name="progress">%1$d / %2$d</string>
+    <string name="allow_camera">Allow camera access in Android settings to use this mission.</string>
+    <string name="no_camera">This device has no rear camera.</string>
+    <string name="camera_unavailable">Camera unavailable. Close this screen and try again.</string>
+    <string name="torch_unavailable">Torch unavailable on this device.</string>
+    <string name="wrong_code">That code doesn\'t match the saved reference.</string>
+    <string name="stronger_color">Try a stronger color in good light.</string>
+    <string name="more_light">Use more light or choose a scene with more detail.</string>
+    <string name="wrong_scene">The scene didn\'t match. Try the same angle and distance.</string>
+    <string name="torch_on">Turn on torch</string>
+</resources>

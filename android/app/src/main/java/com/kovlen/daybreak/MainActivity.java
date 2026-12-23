@@ -131,7 +131,7 @@ public final class MainActivity extends Activity {
         if (draft == null && tab == 0 && nextSubtitle != null) {
             Alarm next = nextAlarm(engine.alarms());
             if (next != null) nextSubtitle.setText(nextDescription(next));
-            else nextSubtitle.setText("Set an alarm to get started.");
+            else nextSubtitle.setText(R.string.no_alarm);
         }
         handler.postDelayed(refresh, 30_000);
     }
@@ -208,11 +208,21 @@ public final class MainActivity extends Activity {
             if (item.checkStart == 0) continue;
             long now = System.currentTimeMillis();
             if (item.canConfirm(now)) {
-                add(content, button(this, "I’m awake  ·  " + ((item.snoozeAt - now + 999) / 1000) + "s", true, () -> {
+                TextView confirm = button(this, getString(R.string.confirm), true, () -> {
                     if (engine.check(item.id, item.checkStart, true)) toast("Wake-up confirmed.");
                     render();
-                }));
-                handler.postDelayed(updateCheck, 1000);
+                });
+                add(content, confirm);
+                confirm.post(new Runnable() {
+                    @Override public void run() {
+                        if (!confirm.isAttachedToWindow() || isFinishing() || isDestroyed()) return;
+                        long left = item.snoozeAt - System.currentTimeMillis();
+                        boolean pending = engine.alarms().stream().anyMatch(a -> a.id.equals(item.id) && a.checkStart == item.checkStart);
+                        if (left <= 0 || !pending) { render(); return; }
+                        confirm.setText(getString(R.string.confirm_time, (left + 999) / 1000));
+                        confirm.postDelayed(this, 1_000);
+                    }
+                });
             } else {
                 add(content, settingRow("Wake-up check", "Confirm at " + date(item.checkStart, "HH:mm:ss")
                         + " within 100 seconds.", null));
@@ -450,6 +460,7 @@ public final class MainActivity extends Activity {
             TextView choice = button(this, names[i], false, () -> {
                 stopPreview();
                 if (selected == 2) return;
+                if (NightRecorder.active()) { toast("Stop recording before playing sleep sounds."); return; }
                 soundPreview = MediaPlayer.create(this, selected == 0 ? R.raw.rain : R.raw.surf);
                 if (soundPreview != null) {
                     soundPreview.setLooping(true);
@@ -478,6 +489,7 @@ public final class MainActivity extends Activity {
             gap(content, 8);
             add(content, settingRow(date(clip.lastModified(), "MMM d  ·  HH:mm:ss"), "Play 8-second clip", () -> {
                 stopPreview();
+                if (NightRecorder.active()) { toast("Stop recording before playing clips."); return; }
                 soundPreview = MediaPlayer.create(this, Uri.fromFile(clip));
                 if (soundPreview != null) soundPreview.start();
             }));
