@@ -1,0 +1,25 @@
+{
+  "name": "Daybreak — Mission Alarm",
+  "apple": {
+    "subtitle": "Wake up with a challenge",
+    "keywords": "clock,morning,routine,math,barcode,shake,puzzle,memory,snooze,habits,nap,bedtime,rain,surf",
+    "promo": "Make the trip to the kitchen part of your alarm. Scan the code on your coffee tin, then check in a few minutes later to stay up.",
+    "platformNote": "Choose Missions on the iPhone alarm to start your routine. iOS controls the system alert, including dismissal. Open Daybreak to confirm a wake-up check."
+  },
+  "play": {
+    "shortDescription": "Wake up with puzzles, movement, photo missions and a follow-up alarm.",
+    "platformNote": "Allow alarms and notifications, then check full-screen access and alarm volume in Settings. On repeat alarms you can skip the next occurrence without changing your weekly schedule."
+  },
+  "description": [
+    "What gets you out of bed? Try two sums, ten steps and a scan of the barcode on your coffee tin. Daybreak turns those three actions into one alarm.",
+    "Build your own routine",
+    "Pick up to five different missions and practice them before bedtime. Solve math problems, remember a pattern or type a phrase. Shake your phone, walk or do squats. Match a photo, scan a barcode or QR code, or find something in a given color. You can also check off a morning habit or use a simple tap.",
+    "Catch a second snooze",
+    "Set a follow-up for 1, 3, 5 or 10 minutes after your routine. You have 100 seconds to confirm you're awake. Miss the check and the alarm rings again. Limit snoozes or turn them off entirely.",
+    "Set the pace",
+    "Pick a tone, choose your repeat days or set a quick nap. See how long your missions took and track the days you completed a habit.",
+    "Wind down",
+    "Set a bedtime reminder and listen to rain or surf with a timer. Start a night to log time in bed. Optional microphone recording saves short clips of louder moments on your phone. It can capture voices, so get everyone's permission first. You can stop recording and delete the clips in Sleep. The log measures time in bed and does not diagnose sleep conditions.",
+    "All missions and tools are included. No ads, subscriptions, purchases or sign-in."
+  ]
+}

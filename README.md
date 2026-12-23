@@ -2,7 +2,9 @@
 
 **Kovlen’s free, ad-free mission alarm for Android and iPhone.** Build a morning routine that takes you out of bed. Solve two sums, walk ten steps, then scan the barcode on your coffee tin. If you miss the follow-up check, the alarm rings again.
 
-Private alpha · Android 8+ · iOS 26+ · Apache 2.0
+Open-source alpha · Android 8+ · iOS 26+ · [Apache 2.0](LICENSE)
+
+Daybreak is in testing. The source is public and both apps can be built locally. Store releases are pending. [Report an issue](https://github.com/kovlen/daybreak/issues/new/choose) or [contribute a mission](CONTRIBUTING.md).
 
 <p>
   <img src="docs/screenshots/android.png" width="22%" alt="Android alarm dashboard">
@@ -53,7 +55,7 @@ Select the Daybreak scheme and an iPhone simulator. Choose Product → Test, the
 ## Project guide
 
 - [Device checks and failure cases](docs/TESTING.md)
-- [Preparing a store release](docs/RELEASE.md)
+- [Preparing a store release](docs/RELEASE.md) and [building the draft listing kit](store/README.md)
 - [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
 - [Apache 2.0 license](LICENSE) and [third-party notices](NOTICE)
 

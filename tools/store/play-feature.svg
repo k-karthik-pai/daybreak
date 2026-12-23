@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <radialGradient id="sky" cx=".723" cy=".65" r=".65">
+      <stop stop-color="#e28150"/><stop offset=".28" stop-color="#854637"/>
+      <stop offset=".68" stop-color="#38282a"/><stop offset="1" stop-color="#191d23"/>
+    </radialGradient>
+    <linearGradient id="disc" x2="0" y2="1">
+      <stop stop-color="#ffe2a4"/><stop offset=".68" stop-color="#ffab57"/><stop offset="1" stop-color="#ff8c45"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#5d3330"/><stop offset="1" stop-color="#171d23"/></linearGradient>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffbd72"/><stop offset="1" stop-color="#ff8c56" stop-opacity="0"/></linearGradient>
+    <path id="star" d="M0 -6Q0 -1 5 0Q0 1 0 6Q0 1 -5 0Q0 -1 0 -6Z" fill="#ffdda3"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1024V500H0Z"/>
+  <g fill="none" stroke="#ffbe7a">
+    <circle cx="735" cy="291" r="149" opacity=".31"/>
+    <circle cx="735" cy="291" r="187" opacity=".20"/>
+    <circle cx="735" cy="291" r="227" opacity=".13"/>
+    <circle cx="735" cy="291" r="273" opacity=".08"/>
+  </g>
+  <g fill="#ffdbac">
+    <use href="#star" x="621" y="136"/><use href="#star" x="905" y="176"/>
+    <use href="#star" x="474" y="101"/><use href="#star" x="796" y="97"/>
+    <circle cx="700" cy="126" r="2"/><circle cx="570" cy="192" r="2.3"/><circle cx="853" cy="142" r="1.4"/>
+    <circle cx="932" cy="101" r="1.7"/><circle cx="534" cy="121" r="1.5"/><circle cx="691" cy="66" r="1.7"/>
+  </g>
+  <circle fill="url(#disc)" cx="735" cy="295" r="115"/>
+  <path fill="#773c33" d="M480 328Q535 275 573 273T680 307L731 332Q850 298 898 246T1024 206V410H480Z"/>
+  <path fill="#4e2c2b" d="M445 323Q500 272 549 302T694 334L812 328Q868 286 929 273T1024 231V392H445Z"/>
+  <path fill="url(#lake)" d="M450 315H1024V500H450Z"/>
+  <path fill="url(#light)" d="M622 315H860V318H622Z M654 325H827V328H654Z M614 337H794V340H614Z M685 347H825V351H685Z M628 359H751V362H628Z M704 371H798V374H704Z M637 385H767V388H637Z M677 399H779V402H677Z M718 420H796V423H718Z"/>
+  <path fill="#2a2024" d="M1024 279Q963 270 887 319L789 333L920 338L1024 327Z"/>
+  <path fill="#1a1d23" d="M0 265C173 319 339 285 478 331L615 359L483 366Q369 376 549 400L708 432Q792 446 823 500H0Z"/>
+  <path fill="#141a20" d="M0 342Q92 318 243 378Q353 416 489 418T688 470Q793 441 887 394T1024 349V500H0Z"/>
+  <text x="133" y="243" font-family="Segoe UI" font-weight="600" font-size="83" letter-spacing="-3.5" fill="#fff4e5">Daybreak</text>
+  <text x="139" y="296" font-family="Segoe UI" font-size="29" letter-spacing=".1" fill="#ffcf91">Wake up with a mission</text>
+</svg>
