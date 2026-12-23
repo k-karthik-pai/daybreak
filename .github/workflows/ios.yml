@@ -5,7 +5,7 @@ on:
       image:
         type: choice
         options: [macos-26, macos-15]
-        default: macos-26
+        default: macos-15
 permissions:
   contents: read
 jobs:
@@ -37,15 +37,22 @@ jobs:
             /usr/libexec/PlistBuddy -c "Print :$KEY" "$APP/Info.plist"
           done
           xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl uninstall "$DEVICE" com.kovlen.daybreak || true
           xcrun simctl install "$DEVICE" "$APP"
           xcrun simctl launch "$DEVICE" com.kovlen.daybreak
           sleep 5
           xcrun simctl io "$DEVICE" screenshot daybreak.png
           ditto -c -k --keepParent "$APP" Daybreak-simulator.zip
+      - name: Build for a physical iPhone without signing
+        working-directory: ios
+        run: |
+          xcodebuild -project Daybreak.xcodeproj -scheme Daybreak -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build/Build/Products/Release-iphoneos/Daybreak.app Daybreak-device-unsigned.zip
       - uses: actions/upload-artifact@v6
         with:
           name: ios-simulator
           path: |
             ios/daybreak.png
             ios/Daybreak-simulator.zip
+            ios/Daybreak-device-unsigned.zip
           retention-days: 7

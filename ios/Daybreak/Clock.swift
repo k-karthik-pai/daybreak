@@ -116,12 +116,33 @@ final class Clock: ObservableObject {
     }
 
     func observe() async {
-        if let all = try? manager.alarms { receive(all) }
+        foreground()
         for await all in manager.alarmUpdates { receive(all) }
     }
 
     func foreground() {
-        if let all = try? manager.alarms { receive(all) }
+        guard let all = try? manager.alarms else { return }
+        receive(all)
+        // iOS can remove alarms through system UI. Retire elapsed one-offs and
+        // follow-ups, allowing time for the alert intent to reach the app first.
+        let ids = Set(all.map(\.id))
+        let cutoff = Date().addingTimeInterval(-120)
+        var changed = false
+        for index in alarms.indices {
+            let item = alarms[index]
+            guard item.id != ringing?.id else { continue }
+            if let deadline = item.deferred, deadline < cutoff, !ids.contains(item.deferredID) {
+                alarms[index].deferred = nil
+                alarms[index].checkStart = nil
+                clearPrompt(item)
+                changed = true
+            }
+            if let date = item.fixed, date < cutoff, item.enabled, !ids.contains(item.id) {
+                alarms[index].enabled = false
+                changed = true
+            }
+        }
+        if changed { persist() }
     }
 
     private func receive(_ all: [Alarm]) {
