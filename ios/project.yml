@@ -10,12 +10,17 @@ targets:
     type: application
     platform: iOS
     sources: [Daybreak]
+    info:
+      path: build/Daybreak-Info.plist
+      properties:
+        NSAlarmKitUsageDescription: "Schedule your chosen wake-up times, snoozes and follow-up alarms."
+        NSCameraUsageDescription: "Match a scene or a barcode for a wake-up mission on your device."
+        NSMotionUsageDescription: "Count movement during walking, shake and squat missions."
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.kovlen.daybreak
       GENERATE_INFOPLIST_FILE: YES
-      INFOPLIST_KEY_NSAlarmKitUsageDescription: "Schedule your chosen wake-up times, snoozes and follow-up alarms."
-      INFOPLIST_KEY_NSCameraUsageDescription: "Match a scene or a barcode for a wake-up mission on your device."
-      INFOPLIST_KEY_NSMotionUsageDescription: "Count movement during walking, shake and squat missions."
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
@@ -31,11 +36,22 @@ targets:
     settings:
       GENERATE_INFOPLIST_FILE: YES
       PRODUCT_BUNDLE_IDENTIFIER: com.kovlen.daybreak.tests
+  DaybreakUI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Daybreak
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.kovlen.daybreak.uitests
+      TEST_TARGET_NAME: Daybreak
 schemes:
   Daybreak:
     build:
       targets:
         Daybreak: all
         DaybreakTests: [test]
+        DaybreakUI: [test]
     test:
-      targets: [DaybreakTests]
+      targets: [DaybreakTests, DaybreakUI]
