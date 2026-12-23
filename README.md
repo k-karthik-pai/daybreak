@@ -4,7 +4,7 @@
 
 Open-source alpha · Android 8+ · iOS 26+ · [Apache 2.0](LICENSE)
 
-Daybreak is in testing. The source is public and both apps can be built locally. Store releases are pending. [Report an issue](https://github.com/kovlen/daybreak/issues/new/choose) or [contribute a mission](CONTRIBUTING.md).
+Daybreak is in testing. The source is public and both apps can be built locally. Store releases are pending. [Get help](store/en-US/support.md), [report an issue](https://github.com/kovlen/daybreak/issues/new/choose) or [contribute a mission](CONTRIBUTING.md).
 
 <p>
   <img src="docs/screenshots/android.png" width="22%" alt="Android alarm dashboard">

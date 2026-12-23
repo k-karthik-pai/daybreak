@@ -8,8 +8,8 @@ These are private drafts for Kovlen. No store record, support address or permiss
 - **google-play** contains English listing fields, a 512 × 512 icon, a 1024 × 500 feature graphic and seven portrait screenshots from an Android 15 emulator. Suggested category is Tools.
 - **google-play/declarations**, if included, contains private, silent Android screen recordings for review of the alarm playback and optional night recording services. The emulator has no host audio. These are examples of the user flows. They do not demonstrate real-world volume or sound quality. Recheck the release build before making any video accessible to a reviewer.
 - **review.md** includes the test route, permission explanations and the limits of iOS system dismissal. Use only the relevant platform section and shared walkthrough. Supply real reviewer contact details in the consoles.
-- **support.md** answers common user questions. Add verified contact information and replace the private reporting route before hosting it.
-- **PRIVACY.md** describes local data and permissions. It currently points to the private reporting route. Replace that with an approved public contact before hosting it. The policy is a draft for owner review.
+- **support.md** answers common user questions. Add verified developer contact information before using it as the store support page.
+- **PRIVACY.md** describes local data and permissions. It currently points to the repository security policy. Supply the approved developer contact before using it for a store submission. The policy is a draft for owner review.
 - **docs** contains the release plan, device test checklist and coverage notes. **SHA256SUMS.txt** covers the other files in this archive.
 
 The screenshots show the actual apps with sample alarms. No user data or reviewer credentials are included. Check the images against the build being submitted. The clock, OS controls, system permission state and random challenges can vary on each run.

@@ -28,6 +28,10 @@ Starting a night logs time in bed. Microphone use is separate. Only turn it on i
 
 No. Every mission, alarm option and sleep tool is included. Daybreak runs without sign-in and has no ads.
 
-## Reporting an issue during the private alpha
+## How can I report a problem?
 
-Use the private channel that provided your build. Include the app version, device model, operating system and steps to reproduce with a sample alarm. Keep recordings, photos, real codes and private labels out of the report.
+[Report an alarm problem](https://github.com/kovlen/daybreak/issues/new?template=alarm-report.md) with your app version, device model, operating system and steps to reproduce using a sample alarm. Issues are public. Leave out recordings, photos, real codes and private labels. For security concerns use the [private reporting instructions](https://github.com/kovlen/daybreak/blob/main/SECURITY.md).
+
+## Can I change my goals or snooze settings?
+
+Open an alarm and choose **Mission goals** to change how many problems, steps, phrases or other repetitions you need to complete. A changed count stays fixed when you switch difficulty. Use the defaults control to restore preset counts. Under **Snooze**, set an interval from 1 to 60 minutes or turn it off. Choose how many snoozes to allow each time the alarm goes off. On iPhone these controls apply inside Daybreak.
