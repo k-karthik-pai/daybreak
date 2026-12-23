@@ -25,8 +25,7 @@ jobs:
             echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
           fi
           xcodebuild -version
-          command -v xcodegen || brew install xcodegen
-          xcodegen generate
+          bash ../tools/generate-ios-ci.sh
       - name: Build and test
         working-directory: ios
         run: |
