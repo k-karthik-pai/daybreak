@@ -6,6 +6,23 @@ import UserNotifications
 
 struct DaybreakMetadata: AlarmMetadata {}
 
+final class ForegroundNotice: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ForegroundNotice()
+    static let opened = Notification.Name("daybreak.prompt.opened")
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse) async {
+        await MainActor.run {
+            NotificationCenter.default.post(name: Self.opened, object: response.notification.request.identifier)
+        }
+    }
+}
+
 struct StartMission: LiveActivityIntent {
     static var title: LocalizedStringResource = "Start wake-up missions"
     static var openAppWhenRun = true
@@ -33,6 +50,8 @@ final class Clock: ObservableObject {
     private let manager = AlarmManager.shared
     private let defaults = UserDefaults.standard
     private var audio: AVAudioPlayer?
+    private let voice = AVSpeechSynthesizer()
+    private var effects: Task<Void,Never>?
     @Published private(set) var alarms: [Routine] = []
     @Published private(set) var history: [Wake] = []
     @Published var ringing: Routine?
@@ -40,6 +59,7 @@ final class Clock: ObservableObject {
     @Published private(set) var saving = false
 
     private init() {
+        UNUserNotificationCenter.current().delegate = ForegroundNotice.shared
         alarms = read("routines") ?? []
         history = read("history") ?? []
         if let id = defaults.string(forKey: "active"), let time = defaults.object(forKey: "started") as? Date,
@@ -175,11 +195,53 @@ final class Clock: ObservableObject {
 
     private func play(_ item: Routine) {
         NightRecorder.shared.stop()
-        guard let url = Bundle.main.url(forResource: item.tone, withExtension: "wav") else { return }
         try? AVAudioSession.sharedInstance().setCategory(.playback)
-        audio = try? AVAudioPlayer(contentsOf: url)
-        audio?.numberOfLoops = -1
-        audio?.play()
+        startTone(item.tone, fade: item.gradual == true)
+        effects?.cancel()
+        let start = defaults.object(forKey: "started") as? Date ?? Date()
+        effects = Task {
+            var switched = false
+            var spokenMinute = -1
+            while !Task.isCancelled && ringing?.id == item.id {
+                let elapsed = max(0, Date().timeIntervalSince(start))
+                if elapsed >= 600 {
+                    stopTone()
+                    defaults.removeObject(forKey: "active")
+                    ringing = nil
+                    foreground()
+                    return
+                }
+                if item.escalate == true && !switched && elapsed >= 40 {
+                    switched = true
+                    startTone("ember", fade: false)
+                }
+                let minute = Int(elapsed / 60)
+                if item.announce == true && minute != spokenMinute {
+                    spokenMinute = minute
+                    let time = Date.now.formatted(date: .omitted, time: .shortened)
+                    voice.speak(AVSpeechUtterance(string: time + ". " + item.name))
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func startTone(_ name: String, fade: Bool) {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "wav"),
+              let player = try? AVAudioPlayer(contentsOf: url) else { return }
+        player.numberOfLoops = -1
+        player.volume = fade ? 0.12 : 1
+        player.play()
+        if fade { player.setVolume(1, fadeDuration: 30) }
+        audio = player
+    }
+
+    private func stopTone() {
+        effects?.cancel()
+        effects = nil
+        voice.stopSpeaking(at: .immediate)
+        audio?.stop()
+        audio = nil
     }
 
     func finish(snooze: Bool) async {
@@ -196,8 +258,7 @@ final class Clock: ObservableObject {
                 item.deferred = nil
             }
         }
-        audio?.stop()
-        audio = nil
+        stopTone()
         defaults.removeObject(forKey: "active")
         if !snooze {
             history = Array(([Wake(at: Date(), snoozes: item.snoozes, count: item.missions.count,

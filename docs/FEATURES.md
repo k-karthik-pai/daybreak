@@ -12,7 +12,7 @@ All implemented features are free. The list below compares behavior with the ref
 | Last 15 minutes protected against in-app edits | Yes | Yes |
 | Skip the next occurrence while keeping the repeat rule | Yes | Pending |
 | Lock-screen alarm | Full-screen intent where permitted | AlarmKit system alert with a Missions action |
-| Fade-in, offline spoken label and time, alternate tone after 40 seconds, vibration switch | Yes, requires an offline voice for speech | System sound and haptics. Extra effects pending |
+| Fade-in, offline spoken label and time, alternate tone after 40 seconds, vibration switch | Yes, requires an offline voice for speech | Fade-in, voice and alternate tone during the in-app challenge. iOS controls the system alert and haptics |
 | Night log, bedtime reminder, recent wake-ups, habit days, rain and surf with timer | Yes | Yes |
 | Optional night noise capture, local playback and deletion | Yes | Yes |
 | Reminders across reboot | Android receiver restores alarms when access is available | Managed by iOS |
@@ -22,7 +22,7 @@ All implemented features are free. The list below compares behavior with the ref
 
 **Movement** uses changes in phone acceleration. A repetition is an estimate. Preview your routine and use math if you cannot finish a movement or camera mission. A photo is matched against an image fingerprint. Color hunt selects a random color and gives you a minute to find an item, with a shuffle and five ten-second extensions. It checks color, not object identity.
 
-**Sound and recovery** honor system volume and operating system controls. Android ends an unattended alarm after ten minutes. The more urgent tone changes the sound without pushing the system volume higher. On iOS, use **Missions** on the alert. Apple controls system dismissal and app launch. A mission cannot be guaranteed after every system dismissal or force quit.
+**Sound and recovery** honor system volume and operating system controls. In-app ringing stops after ten minutes. The more urgent tone changes the sound without pushing the system volume higher. On iOS, use **Missions** on the alert. Apple controls system dismissal and app launch. A mission cannot be guaranteed after every system dismissal or force quit.
 
 **Sleep** measures logged time in bed and saves short clips of loud sounds when explicitly enabled. It does not classify snoring, detect sleep stages, calculate a clinical sleep score or identify a health condition. The clip limit controls local storage, with no paid upgrade. The timer covers rain and surf playback. Android playback stops on leaving the app. Recording is a separate opt-in action.
 

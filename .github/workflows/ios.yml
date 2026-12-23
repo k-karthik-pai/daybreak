@@ -47,6 +47,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild -project Daybreak.xcodeproj -scheme Daybreak -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          python3 -c 'import plistlib; p=plistlib.load(open("build/Build/Products/Release-iphoneos/Daybreak.app/Info.plist", "rb")); assert p["UIDeviceFamily"] == [1], p["UIDeviceFamily"]'
           ditto -c -k --keepParent build/Build/Products/Release-iphoneos/Daybreak.app Daybreak-device-unsigned.zip
       - uses: actions/upload-artifact@v6
         with:

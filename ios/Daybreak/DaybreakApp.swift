@@ -48,9 +48,10 @@ struct Home: View {
     @State private var draft: Routine?
     @State private var practice: Routine?
     @State private var active = false
+    @State private var tab = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             NavigationStack {
                 List {
                     TimelineView(.periodic(from: .now, by: 1)) { timeline in
@@ -75,7 +76,7 @@ struct Home: View {
                     }
                     Button("Test a math alarm in 10 seconds") { quick(10) }
                 }.navigationTitle("Daybreak")
-            }.tabItem { Label("Alarms", systemImage: "alarm") }
+            }.tabItem { Label("Alarms", systemImage: "alarm") }.tag(0)
             NavigationStack {
                 List(Mission.allCases) { kind in
                     Button {
@@ -91,8 +92,11 @@ struct Home: View {
                         } icon: { Image(systemName: kind.icon) }
                     }
                 }.navigationTitle("Missions")
-            }.tabItem { Label("Missions", systemImage: "scope") }
-            Night().tabItem { Label("Sleep", systemImage: "moon") }
+            }.tabItem { Label("Missions", systemImage: "scope") }.tag(1)
+            Night().tabItem { Label("Sleep", systemImage: "moon") }.tag(2)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ForegroundNotice.opened)) { event in
+            tab = (event.object as? String) == "bedtime" ? 2 : 0
         }
         .sheet(item: $draft) { item in Editor(item: item) }
         .fullScreenCover(item: $practice) { item in Challenge(item: item, preview: true) }
@@ -100,7 +104,7 @@ struct Home: View {
             if let item = clock.ringing { Challenge(item: item, preview: false).id(item.id) }
         }
         .onChange(of: clock.ringing, initial: true) { _, item in
-            if item != nil { draft = nil; practice = nil }
+            if item != nil { draft = nil; practice = nil; tab = 0 }
             active = item != nil
         }
         .onChange(of: phase) { _, value in
@@ -274,6 +278,12 @@ struct Editor: View {
                     player = try? AVAudioPlayer(contentsOf: url)
                     player?.play()
                 }
+            }
+            DisclosureGroup("Mission sound effects") {
+                Toggle("Fade in over 30 seconds", isOn: Binding(get: { item.gradual == true }, set: { item.gradual = $0 }))
+                Toggle("Switch to Ember after 40s", isOn: Binding(get: { item.escalate == true }, set: { item.escalate = $0 }))
+                Toggle("Speak time and label each minute", isOn: Binding(get: { item.announce == true }, set: { item.announce = $0 }))
+                Text("These effects begin when Daybreak opens. iOS controls the initial alert.").font(.footnote)
             }
             Picker("Snooze", selection: $item.snooze) {
                 ForEach([0,3,5,10], id: \.self) { n in Text(n == 0 ? "Off" : "\(n) min").tag(n) }

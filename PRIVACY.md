@@ -9,7 +9,7 @@ Daybreak works without a Kovlen account. The app has no ad network, purchase ser
 - Motion samples are used during an active movement mission. They are discarded after the count is updated.
 - Time in bed comes from your start and end actions or completed wake-ups. It cannot establish how long you were asleep. Sound clips cannot diagnose sleep problems.
 - Night recording starts only after you choose to listen and grant microphone access. Use it only with everyone's consent. Nearby conversations may be captured. While active, it records short segments even when the screen locks, discards quiet segments and retains up to 12 recent loud clips in app-private storage excluded from backup. It keeps at most one clip per minute. A temporary segment can remain if recording is interrupted. A session runs for up to eight hours and can be stopped earlier. Operating system interruptions can end it.
-- Android announcements use an installed text-to-speech engine with an offline voice. The app itself does not request Internet access. iPhone uses Apple system services for alarms, notifications, motion and vision.
+- Android announcements use an installed text-to-speech engine with an offline voice. The app itself does not request Internet access. iPhone uses Apple system services for alarms, notifications, speech, motion and vision.
 
 ## Your controls
 

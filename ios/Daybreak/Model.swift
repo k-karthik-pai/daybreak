@@ -64,6 +64,9 @@ struct Routine: Identifiable, Codable, Equatable {
     var habit: String? = "Drink a glass of water"
     var phrase = "I am ready for the day"
     var code = "", scene = ""
+    var gradual: Bool? = false
+    var announce: Bool? = false
+    var escalate: Bool? = false
     var guardEdits = false
     var fixed: Date?
     var deferredID = UUID()

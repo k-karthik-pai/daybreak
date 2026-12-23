@@ -4,7 +4,6 @@ options:
     iOS: "26.0"
 settings:
   SWIFT_VERSION: "5.0"
-  TARGETED_DEVICE_FAMILY: "1"
 targets:
   Daybreak:
     type: application
@@ -21,6 +20,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
+      TARGETED_DEVICE_FAMILY: "1"
       PRODUCT_BUNDLE_IDENTIFIER: com.kovlen.daybreak
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
