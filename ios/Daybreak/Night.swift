@@ -1,0 +1,104 @@
+import AVFoundation
+import SwiftUI
+import UserNotifications
+
+struct Night: View {
+    @EnvironmentObject private var clock: Clock
+    @AppStorage("bedtime") private var start = 0.0
+    @AppStorage("rest") private var log = ""
+    @AppStorage("reminder") private var reminder = false
+    @AppStorage("bedDate") private var bedtime = Date.now.timeIntervalSince1970
+    @State private var sound: AVAudioPlayer?
+    @State private var timer = 15
+    @State private var error = ""
+    @State private var stopTask: Task<Void, Never>?
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Time in bed") {
+                    if start > 0 {
+                        Text(Date(timeIntervalSince1970: start), style: .timer).font(.largeTitle.monospacedDigit())
+                    }
+                    Button(start > 0 ? "End night" : "Start night") {
+                        if start > 0 {
+                            let minutes = max(0, Int((Date.now.timeIntervalSince1970 - start)/60))
+                            let row = "\(Date.now.formatted(date: .abbreviated, time: .omitted)) · \(minutes/60)h \(minutes%60)m"
+                            log = ([row] + log.components(separatedBy: "\n").filter { !$0.isEmpty }).prefix(14).joined(separator: "\n")
+                            start = 0
+                            stop()
+                        } else { start = Date.now.timeIntervalSince1970 }
+                    }
+                    if !log.isEmpty { Text(log).font(.subheadline.monospacedDigit()) }
+                    Toggle("Bedtime reminder", isOn: $reminder).onChange(of: reminder) { _, _ in updateReminder() }
+                    if reminder {
+                        DatePicker("Wind down", selection: Binding(get: { Date(timeIntervalSince1970: bedtime) },
+                                   set: { bedtime = $0.timeIntervalSince1970; updateReminder() }), displayedComponents: .hourAndMinute)
+                    }
+                    if !error.isEmpty { Text(error).foregroundStyle(.orange) }
+                }
+                Section("Sleep sounds") {
+                    Picker("Stop after", selection: $timer) {
+                        ForEach([5,15,30,60], id: \.self) { Text("\($0) min").tag($0) }
+                    }
+                    HStack {
+                        Button("Rain") { play("rain") }
+                        Spacer()
+                        Button("Surf") { play("surf") }
+                        Spacer()
+                        Button("Stop", action: stop).disabled(sound == nil)
+                    }.buttonStyle(.borderless)
+                    Text("Keep Daybreak open while listening.").font(.footnote)
+                }
+                Section("Wake-up history") {
+                    if clock.history.isEmpty { Text("Complete an alarm to see your morning history.") }
+                    ForEach(clock.history.prefix(14)) { entry in
+                        VStack(alignment: .leading) {
+                            Text(entry.at.formatted(date: .abbreviated, time: .shortened))
+                            Text("\(entry.count) missions · \(entry.snoozes) snoozes").font(.caption)
+                        }
+                    }
+                    Button("Clear sleep and wake history", role: .destructive) { log = ""; clock.clearHistory() }
+                }
+            }.navigationTitle("Sleep")
+            .onChange(of: clock.ringing) { _, value in if value != nil { stop() } }
+            .onDisappear { stop() }
+        }
+    }
+
+    private func updateReminder() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["bedtime"])
+        guard reminder else { return }
+        Task {
+            do {
+                guard try await center.requestAuthorization(options: [.alert,.sound]), reminder else {
+                    error = "Allow reminders in Settings."
+                    reminder = false
+                    return
+                }
+                let content = UNMutableNotificationContent()
+                content.title = "Time to wind down"
+                content.body = "Start your night in Daybreak."
+                content.sound = .default
+                let parts = Calendar.current.dateComponents([.hour,.minute], from: Date(timeIntervalSince1970: bedtime))
+                let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: true)
+                try await center.add(.init(identifier: "bedtime", content: content, trigger: trigger))
+                error = ""
+            } catch { self.error = error.localizedDescription; reminder = false }
+        }
+    }
+
+    private func play(_ name: String) {
+        stop()
+        guard let url = Bundle.main.url(forResource: name, withExtension: "wav") else { return }
+        sound = try? AVAudioPlayer(contentsOf: url)
+        sound?.numberOfLoops = -1
+        sound?.play()
+        let duration = timer
+        stopTask = Task {
+            try? await Task.sleep(for: .seconds(60 * duration))
+            if !Task.isCancelled { stop() }
+        }
+    }
+    private func stop() { stopTask?.cancel(); sound?.stop(); sound = nil }
+}
