@@ -38,7 +38,8 @@ final class StoreScreens: XCTestCase {
         for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] {
             app.buttons[day].tap()
         }
-        let addMission = app.buttons["Add mission"]
+        // The form exposes a full-width row, but the actual Menu label is narrower.
+        let addMission = app.staticTexts["Add mission"]
         XCTAssertTrue(addMission.waitForExistence(timeout: 5))
         addMission.tap()
         // SwiftUI Menu entries can appear as menu items or buttons on iOS.
