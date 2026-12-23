@@ -176,6 +176,7 @@ struct Editor: View {
     @State private var practice = false
     @State private var error = ""
     @State private var confirmDelete = false
+    @State private var addingMission = false
     @State private var player: AVAudioPlayer?
     var body: some View {
         NavigationStack {
@@ -215,6 +216,32 @@ struct Editor: View {
             .confirmationDialog("Delete this alarm?", isPresented: $confirmDelete) {
                 Button("Delete", role: .destructive) { save(true) }
             }
+            .sheet(isPresented: $addingMission) {
+                NavigationStack {
+                    List(Mission.allCases.filter { !item.missions.contains($0) }) { kind in
+                        Button {
+                            item.missions.append(kind)
+                            addingMission = false
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(kind.rawValue).font(.headline).foregroundStyle(.primary)
+                                    Text(kind.hint).font(.subheadline).foregroundStyle(.secondary)
+                                }.padding(.vertical, 5)
+                            } icon: { Image(systemName: kind.icon) }
+                        }
+                        .accessibilityLabel(kind.rawValue)
+                        .accessibilityHint(kind.hint)
+                    }
+                    .navigationTitle("Choose a mission")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { addingMission = false }
+                        }
+                    }
+                }
+            }
             .fullScreenCover(isPresented: $practice) { Challenge(item: item, preview: true) }
             .fullScreenCover(item: $camera) { kind in
                 Camera(kind: kind) { result in
@@ -248,10 +275,8 @@ struct Editor: View {
                 }
             }.onMove { item.missions.move(fromOffsets: $0, toOffset: $1) }
             if item.missions.count < 5 {
-                Menu("Add mission", systemImage: "plus") {
-                    ForEach(Mission.allCases.filter { !item.missions.contains($0) }) { kind in
-                        Button(kind.rawValue, systemImage: kind.icon) { item.missions.append(kind) }
-                    }
+                Button { addingMission = true } label: {
+                    Label("Add mission", systemImage: "plus")
                 }
             }
             if item.missions.contains(.habit) {

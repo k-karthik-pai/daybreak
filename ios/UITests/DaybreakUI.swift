@@ -57,6 +57,12 @@ final class DaybreakUI: XCTestCase {
         add.tap()
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Math"].exists)
+        app.buttons["Add mission"].tap()
+        XCTAssertTrue(app.buttons["Walk"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Math"].exists)
+        app.buttons["Walk"].tap()
+        XCTAssertTrue(app.staticTexts["Walk"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Math"].exists)
         app.buttons["Cancel"].tap()
     }
 }

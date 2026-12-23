@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 /** Explicitly started from Sleep only. A peak is a sound event, never a sleep diagnosis. */
 public final class NightRecorder extends Service {
@@ -33,7 +34,17 @@ public final class NightRecorder extends Service {
     private int ticks;
     private long nextClip;
 
+    // The service and activity live in the same process. All changes happen on the main thread.
+    private static final CopyOnWriteArraySet<Runnable> observers = new CopyOnWriteArraySet<>();
     static boolean active() { return active; }
+    static void observe(Runnable listener) { observers.add(listener); }
+    static void unobserve(Runnable listener) { observers.remove(listener); }
+
+    private static void setActive(boolean value) {
+        if (active == value) return;
+        active = value;
+        for (Runnable listener : observers) listener.run();
+    }
 
     static File[] clips(Context c) {
         File[] files = c.getNoBackupFilesDir().listFiles((dir, name) -> name.matches("sound-[0-9]+\\.m4a"));
@@ -63,7 +74,7 @@ public final class NightRecorder extends Service {
                         "Stop", stop).build()).build());
         wakeLock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "daybreak:night");
         wakeLock.acquire(LIMIT + 5000);
-        active = true;
+        setActive(true);
         scratch = new File(getNoBackupFilesDir(), "current.m4a");
         handler.postDelayed(this::stopSelf, LIMIT);
         startSegment();
@@ -114,7 +125,6 @@ public final class NightRecorder extends Service {
     }
 
     @Override public void onDestroy() {
-        active = false;
         handler.removeCallbacksAndMessages(null);
         if (recorder != null) {
             try { recorder.stop(); } catch (RuntimeException ignored) {}
@@ -123,6 +133,7 @@ public final class NightRecorder extends Service {
         if (scratch != null) scratch.delete();
         if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
         stopForeground(STOP_FOREGROUND_REMOVE);
+        setActive(false);
         super.onDestroy();
     }
     @Override public IBinder onBind(Intent intent) { return null; }

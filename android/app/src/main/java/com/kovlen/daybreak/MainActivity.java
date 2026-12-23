@@ -60,6 +60,9 @@ public final class MainActivity extends Activity {
     private TextView nextSubtitle;
     private boolean editingExisting;
     private int tab;
+    private final Runnable recordingChanged = () -> {
+        if (tab == 2 && draft == null) render();
+    };
     private MediaPlayer soundPreview;
     private OnBackInvokedCallback backCallback;
 
@@ -116,11 +119,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        NightRecorder.observe(recordingChanged);
         if (draft == null) render();
         handler.postDelayed(refresh, 30_000);
     }
 
     @Override protected void onPause() {
+        NightRecorder.unobserve(recordingChanged);
         handler.removeCallbacks(refresh);
         handler.removeCallbacks(updateCheck);
         stopPreview();
@@ -526,7 +531,6 @@ public final class MainActivity extends Activity {
     private void nightAudio() {
         if (NightRecorder.active()) {
             stopService(new Intent(this, NightRecorder.class));
-            handler.postDelayed(updateCheck, 400);
             return;
         }
         if (!notificationsEnabled()) {
@@ -546,7 +550,6 @@ public final class MainActivity extends Activity {
     private void startRecording() {
         try {
             startForegroundService(new Intent(this, NightRecorder.class));
-            handler.postDelayed(updateCheck, 500);
         } catch (SecurityException | IllegalStateException denied) {
             toast("Microphone could not start. Check permissions.");
         }

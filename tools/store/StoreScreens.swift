@@ -38,17 +38,11 @@ final class StoreScreens: XCTestCase {
         for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] {
             app.buttons[day].tap()
         }
-        // The form exposes a full-width row, but the actual Menu label is narrower.
-        let addMission = app.staticTexts["Add mission"]
+        let addMission = app.buttons["Add mission"]
         XCTAssertTrue(addMission.waitForExistence(timeout: 5))
         addMission.tap()
-        // SwiftUI Menu entries can appear as menu items or buttons on iOS.
-        let walk = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH 'Walk'")).firstMatch
-        guard walk.waitForExistence(timeout: 6) else {
-            XCTFail("Walk unavailable in mission menu. " + app.debugDescription)
-            return
-        }
+        let walk = app.buttons["Walk"]
+        XCTAssertTrue(walk.waitForExistence(timeout: 6))
         walk.tap()
         XCTAssertTrue(app.staticTexts["Walk"].waitForExistence(timeout: 5))
         capture("06-routine")
