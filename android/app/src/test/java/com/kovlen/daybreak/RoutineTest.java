@@ -20,6 +20,58 @@ public class RoutineTest {
         assertNull(alarm.missingReference());
     }
 
+    @Test public void individualGoalsFollowTheirMissionAcrossReordering() {
+        Alarm alarm = new Alarm();
+        alarm.append(WALK);
+        alarm.append(TYPE);
+        alarm.setGoal(WALK, 57);
+        alarm.setGoal(MATH, 1);
+        alarm.difficulty = 2;
+        assertEquals(1, alarm.target(MATH));
+        assertEquals(57, alarm.target(WALK));
+        assertEquals(1, alarm.target(TYPE));
+        java.util.Collections.swap(alarm.more, 0, 1);
+        assertEquals("1 problem · 1 phrase · 57 steps", alarm.goalSummary());
+        alarm.goals.clear();
+        assertEquals("4 problems · 1 phrase · 40 steps", alarm.goalSummary());
+    }
+
+    @Test public void invalidCountsUseTheOldPreset() {
+        Alarm alarm = new Alarm();
+        alarm.setGoal(MEMORY, 9);
+        alarm.setGoal(SHAKE, 0);
+        alarm.setGoal(SQUAT, -1);
+        alarm.setGoal(HABIT, 10);
+        assertEquals(3, alarm.target(MEMORY));
+        assertEquals(12, alarm.target(SHAKE));
+        assertEquals(3, alarm.target(SQUAT));
+        assertEquals(1, alarm.target(HABIT));
+        assertTrue(alarm.goals.isEmpty());
+        alarm.setGoal(MEMORY, 8);
+        assertEquals(8, alarm.target(MEMORY));
+    }
+
+    @Test public void snoozeHonorsCustomLimitsAndOffOverridesUnlimited() {
+        Alarm alarm = new Alarm();
+        AlarmEngine.Ring live = new AlarmEngine.Ring(alarm, 100, 100);
+        alarm.snoozes = 3;
+        assertFalse(live.canSnooze());
+        alarm.snoozeLimit = 10;
+        alarm.snoozeMinutes = 60;
+        assertTrue(live.canSnooze());
+        alarm.snoozes = 10;
+        assertFalse(live.canSnooze());
+        alarm.snoozeLimit = 0;
+        assertTrue(live.canSnooze());
+        alarm.snoozeMinutes = 0;
+        assertFalse(live.canSnooze());
+        alarm.snoozeMinutes = 1;
+        alarm.snoozeLimit = 1;
+        alarm.snoozes = 1;
+        assertFalse(live.canSnooze());
+        assertEquals("1 min · Once", alarm.snoozeSummary());
+    }
+
     @Test public void cannotConfirmEarlyOrAfterDeadline() {
         Alarm alarm = new Alarm();
         alarm.checkMinutes = 3;

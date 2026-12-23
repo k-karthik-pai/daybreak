@@ -17,11 +17,12 @@ Daybreak is in testing. The source is public and both apps can be built locally.
 
 1. Open **Missions** to practice silently. For a photo or barcode, register a reference in the alarm editor. Avoid sensitive codes or images.
 2. Choose **Add alarm** and combine up to five distinct challenges. The eleven options are math, memory, typing, shake, walk, squats, barcode or QR, photo, color hunt, habit, and tap.
-3. Set a wake-up check for one, three, five or ten minutes after dismissal. Confirm within 100 seconds to cancel the follow-up alarm. Snooze can be disabled.
-4. Allow alarms and notifications. Android's **Settings** screen checks full-screen access and alarm volume. On iPhone, choose **Missions** on the AlarmKit alert. iOS retains control of its system Stop action.
-5. Try a ten-second test and then a locked-screen alarm. Keep a backup alarm until you've tested the exact phone, settings and wake-up routine you rely on.
+3. Open **Mission goals** to choose counts independently. For example, set one math problem and 25 steps. Only the counts you leave at their defaults change when you adjust difficulty.
+4. Set a wake-up check for one, three, five or ten minutes after dismissal. Confirm within 100 seconds to cancel the follow-up alarm. Choose a snooze interval from one to 60 minutes, set a limit or switch it off.
+5. Allow alarms and notifications. Android's **Settings** screen checks full-screen access and alarm volume. On iPhone, choose **Missions** on the AlarmKit alert. iOS retains control of its system Stop action.
+6. Try a ten-second test and then a locked-screen alarm. Keep a backup alarm until you've tested the exact phone, settings and wake-up routine you rely on.
 
-**Sleep** includes a bedtime reminder, rain and surf, a time-in-bed log, habit tracking and wake history. Night recording is separate and optional. It can capture voices. Ask everyone nearby before starting it.
+**Sleep** includes a bedtime reminder, a timer for rain, surf, white noise or brown noise, a time-in-bed log, habit tracking and wake history. Night recording is separate and optional. It can capture voices. Ask everyone nearby before starting it.
 
 Every feature is available without ads, payments, subscriptions, sign-in or an internet connection. Read the [feature map and limitations](docs/FEATURES.md) and [privacy policy](PRIVACY.md).
 
@@ -59,4 +60,4 @@ Select the Daybreak scheme and an iPhone simulator. Choose Product → Test, the
 - [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
 - [Apache 2.0 license](LICENSE) and [third-party notices](NOTICE)
 
-The native Android app uses Java, AlarmManager and a foreground playback service. The native iPhone app uses SwiftUI and AlarmKit. Reference photos are matched on the device. The included artwork and sounds are local. The optional media generation script in `tools` requires Pillow. Neither app needs a developer-run backend.
+The native Android app uses Java, AlarmManager and a foreground playback service. The native iPhone app uses SwiftUI and AlarmKit. Reference photos are matched on the device. The included artwork and sounds are local. The optional `tools/media.py` script requires Pillow. Run `python tools/sound_pack.py` to generate the four additional sound loops with Python's standard library. Neither app needs a developer-run backend.

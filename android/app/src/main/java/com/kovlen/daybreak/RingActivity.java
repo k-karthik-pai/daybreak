@@ -253,7 +253,8 @@ public final class RingActivity extends Activity implements SensorEventListener 
         if (!preview && ring.canSnooze()) {
             LinearLayout footer = column(this);
             pad(footer, 22, 7, 22, 9);
-            add(footer, button(this, "Snooze " + alarm.snoozeMinutes + " min", false, () -> finishAlarm(true)));
+            String left = alarm.snoozeLimit == 0 ? "" : " · " + (alarm.snoozeLimit - alarm.snoozes) + " left";
+            add(footer, button(this, "Snooze " + alarm.snoozeMinutes + " min" + left, false, () -> finishAlarm(true)));
             add(root, footer);
         }
         root.setFocusableInTouchMode(true);
@@ -306,7 +307,7 @@ public final class RingActivity extends Activity implements SensorEventListener 
 
     private void math(LinearLayout card) {
         int difficulty = fallback ? Math.max(1, alarm.difficulty) : alarm.difficulty;
-        int total = difficulty + 2;
+        int total = fallback ? difficulty + 2 : alarm.target(Alarm.Mission.MATH);
         if (challenge.isEmpty()) newProblem(difficulty);
         title(card, "Solve the problem", "Problem " + (completed + 1) + " of " + total);
         TextView equation = text(this, challenge, 36, AMBER, LIGHT);
@@ -348,7 +349,9 @@ public final class RingActivity extends Activity implements SensorEventListener 
 
     private void typing(LinearLayout card) {
         if (challenge.isEmpty()) challenge = !alarm.phrase.isEmpty() ? alarm.phrase : PHRASES[alarm.difficulty * 2 + random.nextInt(2)];
-        title(card, "Type the phrase", "Match the words and capitalization.");
+        int total = alarm.target(Alarm.Mission.TYPE);
+        title(card, "Type the phrase", total == 1 ? "Match the words and capitalization."
+                : "Phrase " + (completed + 1) + " of " + total);
         TextView phrase = text(this, challenge, 21, AMBER, MEDIUM);
         pad(phrase, 12, 11, 12, 11);
         phrase.setBackground(shape(this, 0xff332a23, 12, Color.TRANSPARENT));
@@ -356,8 +359,15 @@ public final class RingActivity extends Activity implements SensorEventListener 
         gap(card, 11);
         entry(card, "Enter the phrase", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         submit(card, () -> {
-            if (challenge.equals(input.getText().toString().trim())) complete();
-            else hint.setText(R.string.bad_phrase);
+            if (!challenge.equals(input.getText().toString().trim())) {
+                hint.setText(R.string.bad_phrase);
+                return;
+            }
+            if (++completed >= total) complete();
+            else {
+                challenge = "";
+                render();
+            }
         });
     }
 
@@ -470,7 +480,7 @@ public final class RingActivity extends Activity implements SensorEventListener 
         pattern = 0;
         selected = 0;
         showingPattern = true;
-        for (int i = 0; i < alarm.difficulty + 3; i++) pattern |= 1 << tiles.get(i);
+        for (int i = 0; i < alarm.target(Alarm.Mission.MEMORY); i++) pattern |= 1 << tiles.get(i);
     }
 
     private void schedulePatternHide() {
@@ -551,6 +561,10 @@ public final class RingActivity extends Activity implements SensorEventListener 
     }
 
     private void complete() {
+        if (input != null) {
+            getSystemService(android.view.inputmethod.InputMethodManager.class)
+                    .hideSoftInputFromWindow(input.getWindowToken(), 0);
+        }
         sensors.unregisterListener(this);
         if (stage < alarm.more.size()) {
             stage++;

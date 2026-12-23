@@ -149,8 +149,9 @@ public final class RingService extends Service {
     }
 
     static Uri soundUri(Context context, int sound) {
-        int[] sounds = {R.raw.first_light, R.raw.pulse, R.raw.chimes, R.raw.ember};
-        if (sound == sounds.length) {
+        // Keep the stored device-alarm index stable when appending new sounds.
+        int[] sounds = {R.raw.first_light, R.raw.pulse, R.raw.chimes, R.raw.ember, 0, R.raw.daylight, R.raw.signal};
+        if (sounds[sound] == 0) {
             Uri actual = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
             if (actual != null) return actual;
             sound = 0;

@@ -21,7 +21,6 @@ import java.util.List;
 final class AlarmEngine {
     static final String FIRE = "com.kovlen.daybreak.FIRE";
     static final String SHOW = "com.kovlen.daybreak.SHOW";
-    static final int MAX_SNOOZES = 3;
     static final long RING_LIMIT = 10 * 60_000L;
     private static final String KEY = "alarms_and_queue";
 
@@ -345,7 +344,8 @@ final class AlarmEngine {
         }
 
         boolean canSnooze() {
-            return alarm.snoozeMinutes > 0 && alarm.snoozes < MAX_SNOOZES;
+            return alarm.snoozeMinutes > 0 && alarm.snoozeMinutes <= 60
+                    && (alarm.snoozeLimit == 0 || alarm.snoozes < alarm.snoozeLimit);
         }
 
         JSONObject toJson() {

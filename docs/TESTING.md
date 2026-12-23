@@ -9,6 +9,14 @@
 5. Open Sleep and verify the morning appears in history. A habit completed twice on the same local day should mark one day.
 6. Repeat using a weekday routine. Snooze, restart the device and verify both the snooze and next weekday alarm remain. Turn off the alarm afterward.
 
+## Per-mission counts and snoozing
+
+1. Install over a build 2 test setup that has a weekday Math → Walk alarm. Confirm the weekdays, time, two problems, ten steps and limit of three are intact.
+2. Open **Mission goals**. Set one math problem and eleven steps. Change the difficulty to Medium, reorder the missions and put Math back first. Save and restart. The preview must advance after one correct answer and finish only at step eleven. Verify the keyboard closes when movement starts.
+3. Schedule the same alarm two minutes ahead with a one-minute interval and a limit of one. Snooze in the challenge. Check that the next ring has no snooze button. Complete the routine and verify the wake-up check and next repeat. Check Off and Unlimited separately.
+4. Reset goals and confirm Medium now uses three problems and twenty steps. Try memory at eight tiles and typing at two repetitions. Check that the math recovery path uses its own short preset.
+5. Preview Daylight and Signal. In Sleep, play white noise and brown noise in turn. Verify only one sound plays and Stop ends playback. Confirm that the existing Android device alarm option still selects the system tone.
+
 ## First microphone permission on Android
 
 With a clean install and notification access, open Sleep and select **Listen for loud sounds**. Read the consent dialog. In a controlled test environment with permission from everyone present, choose **Start listening** and grant microphone access while using the app. Stay in the tab and verify **Stop microphone** appears immediately once recording starts. Check the notification and Android microphone indicator. Tap **Stop microphone**, then confirm the service and indicator disappear and **Listen for loud sounds** returns. Repeat and stop using the notification. Also check cancellation and denial. A test emulator should use disabled host audio. A silent emulator cannot verify the levels of real clips.

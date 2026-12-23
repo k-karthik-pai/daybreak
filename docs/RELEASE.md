@@ -2,7 +2,7 @@
 
 ## Both stores
 
-Daybreak is the working name. Before reserving identifiers or advertising the app, verify naming availability and ownership, and confirm the developer entity. Both targets currently use `com.kovlen.daybreak`, version 0.1.0, build 2. The source is public under the Apache 2.0 license. Keep store distribution and signing credentials separate from source publication. Store submission requires owner approval.
+Daybreak is the working name. Before reserving identifiers or advertising the app, verify naming availability and ownership, and confirm the developer entity. Both targets currently use `com.kovlen.daybreak`, version 0.1.0, build 3. The source is public under the Apache 2.0 license. Keep store distribution and signing credentials separate from source publication. Store submission requires owner approval.
 
 1. Complete [physical device testing](TESTING.md). Retain device models, OS builds and results.
 2. Put the reviewed [privacy policy](../PRIVACY.md) and support contact on public URLs controlled by Kovlen. Check that both links work without signing in.

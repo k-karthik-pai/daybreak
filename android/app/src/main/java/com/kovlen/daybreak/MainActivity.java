@@ -40,6 +40,8 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 import static com.kovlen.daybreak.Ui.*;
 
@@ -52,9 +54,10 @@ public final class MainActivity extends Activity {
     private AlarmEngine engine;
     private Alarm draft;
     private Alarm.Mission registering;
-    private final Runnable stopAmbient = this::stopPreview;
+    private final Runnable stopAmbient = this::endAmbient;
     private final Runnable updateCheck = this::render;
     private boolean ambient;
+    private int playingSound = -1;
     private int soundMinutes = 15;
     private ScrollView editorScroll;
     private TextView nextSubtitle;
@@ -458,27 +461,35 @@ public final class MainActivity extends Activity {
                             render();
                         }).show()));
         gap(content, 9);
-        LinearLayout sounds = row(this);
-        String[] names = {"Rain", "Surf", "Stop"};
-        for (int i = 0; i < names.length; i++) {
-            final int selected = i;
-            TextView choice = button(this, names[i], false, () -> {
-                stopPreview();
-                if (selected == 2) return;
-                if (NightRecorder.active()) { toast("Stop recording before playing sleep sounds."); return; }
-                soundPreview = MediaPlayer.create(this, selected == 0 ? R.raw.rain : R.raw.surf);
-                if (soundPreview != null) {
-                    soundPreview.setLooping(true);
-                    soundPreview.start();
-                    ambient = true;
-                    handler.postDelayed(stopAmbient, soundMinutes * 60_000L);
-                }
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1);
-            lp.setMarginEnd(dp(this, 5));
-            sounds.addView(choice, lp);
+        String[] names = {"Rain", "Surf", "White noise", "Brown noise"};
+        int[] tracks = {R.raw.rain, R.raw.surf, R.raw.white_noise, R.raw.brown_noise};
+        for (int row = 0; row < 2; row++) {
+            LinearLayout sounds = row(this);
+            for (int col = 0; col < 2; col++) {
+                final int selected = row * 2 + col;
+                TextView choice = button(this, names[selected], playingSound == selected, () -> {
+                    boolean same = playingSound == selected;
+                    stopPreview();
+                    if (same) { render(); return; }
+                    if (NightRecorder.active()) { toast("Stop recording before playing sleep sounds."); return; }
+                    soundPreview = MediaPlayer.create(this, tracks[selected]);
+                    if (soundPreview != null) {
+                        soundPreview.setLooping(true);
+                        soundPreview.start();
+                        ambient = true;
+                        playingSound = selected;
+                        handler.postDelayed(stopAmbient, soundMinutes * 60_000L);
+                    }
+                    render();
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1);
+                if (col == 0) lp.setMarginEnd(dp(this, 8));
+                sounds.addView(choice, lp);
+            }
+            add(content, sounds);
+            gap(content, 8);
         }
-        add(content, sounds);
+        if (ambient) add(content, button(this, "Stop", false, () -> { stopPreview(); render(); }));
         gap(content, 18);
         add(content, caption(this, "MORNING HABITS", AMBER));
         gap(content, 9);
@@ -746,8 +757,11 @@ public final class MainActivity extends Activity {
             add(content, button(this, "+   Add mission", false, () -> chooseMission(-1)));
             gap(content, 8);
         }
-        if (draft.mission != Alarm.Mission.TAP || !draft.more.isEmpty()) {
-            add(content, settingRow("Difficulty", draft.detail(), this::chooseDifficulty));
+        String goals = draft.goalSummary();
+        if (!goals.isEmpty()) {
+            add(content, settingRow("Difficulty", Alarm.LEVELS[draft.difficulty], this::chooseDifficulty));
+            gap(content, 8);
+            add(content, settingRow("Mission goals", goals, this::chooseGoals));
             gap(content, 8);
         }
         add(content, button(this, "Preview routine", false, this::previewDraft));
@@ -763,7 +777,7 @@ public final class MainActivity extends Activity {
         gap(content, 8);
         add(content, settingRow("Alarm sound", Alarm.SOUNDS[draft.sound], this::chooseSound));
         gap(content, 8);
-        add(content, settingRow("Snooze", draft.snoozeMinutes == 0 ? "Off" : draft.snoozeMinutes + " min · Up to 3 times", this::chooseSnooze));
+        add(content, settingRow("Snooze", draft.snoozeSummary(), this::chooseSnooze));
         gap(content, 8);
         LinearLayout vibrate = row(this);
         vibrate.setBackground(shape(this, PANEL, 15, BORDER));
@@ -831,6 +845,7 @@ public final class MainActivity extends Activity {
     }
 
     private void setRoutine(List<Alarm.Mission> all) {
+        draft.goals.keySet().retainAll(all);
         draft.mission = all.get(0);
         draft.more.clear();
         draft.more.addAll(all.subList(1, all.size()));
@@ -919,23 +934,96 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void endAmbient() {
+        stopPreview();
+        if (tab == 2 && draft == null) render();
+    }
+
     private void stopPreview() {
         handler.removeCallbacks(stopAmbient);
         ambient = false;
+        playingSound = -1;
         if (soundPreview != null) soundPreview.release();
         soundPreview = null;
     }
 
-    private void chooseSnooze() {
-        int[] times = {0, 3, 5, 10};
-        int selected = 0;
-        for (int i = 0; i < times.length; i++) if (times[i] == draft.snoozeMinutes) selected = i;
-        new AlertDialog.Builder(this).setTitle("Snooze")
-                .setSingleChoiceItems(new String[]{"Off", "3 minutes", "5 minutes", "10 minutes"}, selected, (dialog, index) -> {
-                    draft.snoozeMinutes = times[index];
-                    dialog.dismiss();
+    private void numberControl(LinearLayout body, String title, int min, int max, int value,
+                               IntFunction<String> format, IntConsumer set) {
+        LinearLayout header = row(this);
+        TextView label = text(this, title, 16, TEXT, MEDIUM);
+        header.addView(label, new LinearLayout.LayoutParams(0, WRAP, 1));
+        TextView amount = text(this, format.apply(value), 15, AMBER, MEDIUM);
+        amount.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        header.addView(amount);
+        add(body, header);
+        LinearLayout control = row(this);
+        SeekBar bar = new SeekBar(this);
+        bar.setMin(min);
+        bar.setMax(max);
+        bar.setProgress(value);
+        bar.setContentDescription(title);
+        TextView minus = button(this, "−", false, () -> bar.incrementProgressBy(-1));
+        TextView plus = button(this, "+", false, () -> bar.incrementProgressBy(1));
+        minus.setContentDescription("Decrease " + title);
+        plus.setContentDescription("Increase " + title);
+        control.addView(minus, new LinearLayout.LayoutParams(dp(this, 48), dp(this, 48)));
+        control.addView(bar, new LinearLayout.LayoutParams(0, dp(this, 48), 1));
+        control.addView(plus, new LinearLayout.LayoutParams(dp(this, 48), dp(this, 48)));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seek, int n, boolean user) {
+                set.accept(n);
+                amount.setText(format.apply(n));
+            }
+            @Override public void onStartTrackingTouch(SeekBar seek) {}
+            @Override public void onStopTrackingTouch(SeekBar seek) {}
+        });
+        gap(body, 6);
+        add(body, control);
+        gap(body, 14);
+    }
+
+    private ScrollView settingsScroll(LinearLayout body) {
+        ScrollView scroll = new ScrollView(this);
+        pad(body, 21, 18, 21, 4);
+        scroll.addView(body);
+        return scroll;
+    }
+
+    private void chooseGoals() {
+        Alarm changed = draft.copy();
+        LinearLayout body = column(this);
+        for (Alarm.Mission kind : changed.routine()) {
+            if (kind.goalLimit() > 1) {
+                numberControl(body, kind.title, 1, kind.goalLimit(), changed.target(kind),
+                        kind::goalLabel, value -> changed.setGoal(kind, value));
+            }
+        }
+        add(body, text(this, "Counts you change stay fixed when you change difficulty.", 13, MUTED, REGULAR));
+        new AlertDialog.Builder(this).setTitle("Mission goals").setView(settingsScroll(body))
+                .setNeutralButton("Defaults", (dialog, i) -> { draft.goals.clear(); updateEditor(); })
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Done", (dialog, i) -> {
+                    draft.goals.clear();
+                    draft.goals.putAll(changed.goals);
                     updateEditor();
-                }).setNegativeButton("Cancel", null).show();
+                }).show();
+    }
+
+    private void chooseSnooze() {
+        LinearLayout body = column(this);
+        int[] next = {draft.snoozeMinutes, draft.snoozeLimit};
+        numberControl(body, "Interval", 0, 60, next[0], n -> n == 0 ? "Off" : n + " min", n -> next[0] = n);
+        numberControl(body, "Snooze limit", 0, 10, next[1],
+                n -> n == 0 ? "Unlimited" : n == 1 ? "Once" : n + " times", n -> next[1] = n);
+        add(body, text(this, "Choose Off to hide snooze during this alarm.", 13, MUTED, REGULAR));
+        new AlertDialog.Builder(this).setTitle("Snooze").setView(settingsScroll(body))
+                .setNeutralButton("Off", (dialog, i) -> { draft.snoozeMinutes = 0; updateEditor(); })
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Done", (dialog, i) -> {
+                    draft.snoozeMinutes = next[0];
+                    draft.snoozeLimit = next[1];
+                    updateEditor();
+                }).show();
     }
 
     private void registerReference(Alarm.Mission kind) {
