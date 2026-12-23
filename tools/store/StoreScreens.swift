@@ -41,9 +41,15 @@ final class StoreScreens: XCTestCase {
         let addMission = app.buttons["Add mission"]
         XCTAssertTrue(addMission.waitForExistence(timeout: 5))
         addMission.tap()
-        let walk = app.buttons["Walk"].firstMatch
-        XCTAssertTrue(walk.waitForExistence(timeout: 5))
+        // SwiftUI Menu entries can appear as menu items or buttons on iOS.
+        let walk = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Walk'")).firstMatch
+        guard walk.waitForExistence(timeout: 6) else {
+            XCTFail("Walk unavailable in mission menu. " + app.debugDescription)
+            return
+        }
         walk.tap()
+        XCTAssertTrue(app.staticTexts["Walk"].waitForExistence(timeout: 5))
         capture("06-routine")
         app.buttons["Save"].tap()
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
@@ -51,8 +57,12 @@ final class StoreScreens: XCTestCase {
             let allow = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Allow'")).firstMatch
             if allow.exists { allow.tap() }
         }
-        let pair = app.staticTexts["Math → Walk"]
-        XCTAssertTrue(pair.waitForExistence(timeout: 10))
+        let pair = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Math → Walk'")).firstMatch
+        guard pair.waitForExistence(timeout: 10) else {
+            XCTFail("Missing saved routine. " + app.debugDescription)
+            return
+        }
         capture("07-alarms")
     }
 }
