@@ -1,10 +1,10 @@
 # Daybreak
 
-**Kovlen’s free, ad-free mission alarm for Android and iPhone.** Build a morning routine that takes you out of bed. Solve two sums, walk ten steps, then scan the barcode on your coffee tin. If you miss the follow-up check, the alarm rings again.
+**Daybreak is a free, offline alarm clock for Android and iPhone.** Make a short routine part of dismissing your alarm. Solve two sums, walk ten steps, then scan the barcode on your coffee tin. If you miss a scheduled wake-up check, the alarm rings again.
 
-Open-source alpha · Android 8+ · iOS 26+ · [Apache 2.0](LICENSE)
+Open-source alpha · Android 8+ · iOS 26+ · [MIT License](LICENSE) · Maintained by [K Karthik Pai](https://github.com/k-karthik-pai)
 
-Daybreak is in testing. The source is public and both apps can be built locally. Store releases are pending. [Get help](store/en-US/support.md), [report an issue](https://github.com/kovlen/daybreak/issues/new/choose) or [contribute a mission](CONTRIBUTING.md).
+Daybreak is in testing. You can build both apps locally using the [build instructions](#build). [Get help](store/en-US/support.md), [report an issue](https://github.com/k-karthik-pai/daybreak/issues/new/choose) or [contribute a mission](CONTRIBUTING.md).
 
 <p>
   <img src="docs/screenshots/android.png" width="22%" alt="Android alarm dashboard">
@@ -51,13 +51,13 @@ xcodegen generate
 open Daybreak.xcodeproj
 ```
 
-Select the Daybreak scheme and an iPhone simulator. Choose Product → Test, then Product → Run. For hardware, select a signing team. The iOS GitHub Actions workflow can also generate the project and run tests on a Mac. A simulator build only runs in Simulator.
+Select the Daybreak scheme and an iPhone simulator. Choose Product → Test, then Product → Run. For hardware, select a signing team. With GitHub Actions enabled, the [iOS workflow](.github/workflows/ios.yml) can generate the project and run tests on a Mac. A simulator build only runs in Simulator.
 
 ## Project guide
 
 - [Device checks and failure cases](docs/TESTING.md)
 - [Preparing a store release](docs/RELEASE.md) and [building the draft listing kit](store/README.md)
 - [Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md)
-- [Apache 2.0 license](LICENSE) and [third-party notices](NOTICE)
+- [MIT License](LICENSE) and [third-party notices](NOTICE)
 
 The native Android app uses Java, AlarmManager and a foreground playback service. The native iPhone app uses SwiftUI and AlarmKit. Reference photos are matched on the device. The included artwork and sounds are local. The optional `tools/media.py` script requires Pillow. Run `python tools/sound_pack.py` to generate the four additional sound loops with Python's standard library. Neither app needs a developer-run backend.

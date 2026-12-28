@@ -1,6 +1,6 @@
 # Daybreak 0.1.0 · private store kit
 
-These are private drafts for Kovlen. No store record, support address or permission to publish is implied. The product name and identifier still need owner confirmation. Keep the listing price at zero in every territory. There are no ads, in-app purchases, account requirements or subscriptions. The code is public under the Apache 2.0 license. Keep the submission package private until the owner approves its use.
+These draft materials are for Daybreak 0.1.0. Confirm the product name and app identifier before submission. Keep the app free in every territory, without ads, in-app purchases, required accounts or subscriptions. The source code uses the MIT License. Keep the generated submission package private until the maintainer approves it.
 
 ## Use the files
 

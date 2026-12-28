@@ -45,8 +45,8 @@ def snapshot(slug):
     print(slug, flush=True)
 
 def ready():
-    if not serial.startswith("emulator-") or adb("emu", "avd", "name").splitlines()[0] != b"KovlenStore":
-        raise ValueError("Use a clean emulator named KovlenStore")
+    if not serial.startswith("emulator-") or adb("emu", "avd", "name").splitlines()[0] not in (b"DaybreakStore", b"KovlenStore"):
+        raise ValueError("Use a clean emulator named DaybreakStore")
     if b"1080x1920" not in adb("shell", "wm", "size"):
         raise ValueError("Set emulator display to 1080x1920")
     adb("shell", "input", "keyevent", "WAKEUP")

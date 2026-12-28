@@ -4,18 +4,19 @@ Run from the repository root. The output is a private review package, with no up
 
 ## Capture
 
-Use a dedicated English Android 15 emulator called **KovlenStore** with an empty Daybreak install. This creates a real weekday alarm on that emulator and disables its animation scales. Never run this workflow on your daily phone. Example PowerShell commands for an emulator on port 5572 follow.
+Use a dedicated English Android 15 emulator called **DaybreakStore** with an empty Daybreak install. This creates a real weekday alarm on that emulator and disables its animation scales. Never run this workflow on your daily phone. Example PowerShell commands for an emulator on port 5572 follow.
 
 ```powershell
 adb -s emulator-5572 emu avd name
 adb -s emulator-5572 shell wm size 1080x1920
 adb -s emulator-5572 shell wm density 345
 adb -s emulator-5572 install android/app/build/outputs/apk/debug/app-debug.apk
-adb -s emulator-5572 shell pm grant com.kovlen.daybreak android.permission.POST_NOTIFICATIONS
+$appId = (Select-String -Path android/app/build.gradle -Pattern "applicationId '([^']+)'").Matches[0].Groups[1].Value
+adb -s emulator-5572 shell pm grant $appId android.permission.POST_NOTIFICATIONS
 python tools/store/capture_android.py emulator-5572
 ```
 
-The Android screenshots go in `.scratch/captures`. Use the manual **Capture iPhone store screenshots** GitHub Actions workflow on the same app revision. It uses a fresh iOS 26 simulator and a test-only XCTest source. Download the successful **daybreak-screenshots** artifact and extract the seven PNGs directly under `.scratch/ios-captures`. Inspect both sets for unintended system prompts, blank screens, transitions, personal details and the correct missions. Use only clean test data. Regenerate captures when the UI changes.
+The Android screenshots go in `.scratch/captures`. With GitHub Actions enabled, use the manual **Capture iPhone store screenshots** GitHub Actions workflow on the same app revision. It uses a fresh iOS 26 simulator and a test-only XCTest source. Download the successful **daybreak-screenshots** artifact and extract the seven PNGs directly under `.scratch/ios-captures`. Inspect both sets for unintended system prompts, blank screens, transitions, personal details and the correct missions. Use only clean test data. Regenerate captures when the UI changes.
 
 ## Build and verify
 

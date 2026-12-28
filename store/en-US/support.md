@@ -30,7 +30,7 @@ No. Every mission, alarm option and sleep tool is included. Daybreak runs withou
 
 ## How can I report a problem?
 
-[Report an alarm problem](https://github.com/kovlen/daybreak/issues/new?template=alarm-report.md) with your app version, device model, operating system and steps to reproduce using a sample alarm. Issues are public. Leave out recordings, photos, real codes and private labels. For security concerns use the [private reporting instructions](https://github.com/kovlen/daybreak/blob/main/SECURITY.md).
+[Report an alarm problem](https://github.com/k-karthik-pai/daybreak/issues/new?template=alarm-report.md) with your app version, device model, operating system and steps to reproduce using a sample alarm. Issues are public. Leave out recordings, photos, real codes and private labels. For security concerns use the [private reporting instructions](https://github.com/k-karthik-pai/daybreak/blob/main/SECURITY.md).
 
 ## Can I change my goals or snooze settings?
 

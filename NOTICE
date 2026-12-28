@@ -1,5 +1,7 @@
 Daybreak
-Kovlen contributors
+Copyright (c) 2026 K Karthik Pai
+
+Daybreak is licensed under the MIT License. Third-party components retain their own licenses.
 
 The Android build uses ZXing Core 3.5.3 for barcode recognition, licensed
 under Apache 2.0. Its license and third-party notices are distributed under

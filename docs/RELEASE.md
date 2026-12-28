@@ -2,10 +2,10 @@
 
 ## Both stores
 
-Daybreak is the working name. Before reserving identifiers or advertising the app, verify naming availability and ownership, and confirm the developer entity. Both targets currently use `com.kovlen.daybreak`, version 0.1.0, build 3. The source is public under the Apache 2.0 license. Keep store distribution and signing credentials separate from source publication. Store submission requires owner approval.
+Daybreak is licensed under the [MIT License](../LICENSE). Before a store release, confirm the developer account, app name and ownership of the existing identifiers in the [Android build](../android/app/build.gradle) and [iOS project](../ios/project.yml). Keep signing credentials outside the repository and obtain the maintainer’s approval before submitting a build.
 
 1. Complete [physical device testing](TESTING.md). Retain device models, OS builds and results.
-2. Put the reviewed [privacy policy](../PRIVACY.md) and support contact on public URLs controlled by Kovlen. Check that both links work without signing in.
+2. Put the reviewed [privacy policy](../PRIVACY.md) and support contact on public URLs controlled by the maintainer. Check that both links work without signing in.
 3. Review data disclosures against the exact release binary, including microphone, stored thumbnails, local backup behavior and system services. Local-only processing should be described precisely. Choose **free**, no ads, no in-app products. Provide screenshots of the shipping build without third-party branding or personal data.
 4. Check current policies on app originality, notification and recording permissions, content ratings, store metadata and testing requirements. Review the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and [Play policies](https://support.google.com/googleplay/android-developer/answer/13392821).
 

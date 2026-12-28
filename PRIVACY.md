@@ -1,6 +1,6 @@
 # Daybreak privacy
 
-Daybreak works without a Kovlen account. The app has no ad network, purchase service, or analytics SDK. Kovlen runs no server for your alarms. Platform services, system backup and store diagnostics are controlled by your device settings.
+Daybreak works without an account. It stores your alarms on your device and has no advertising, payment or analytics service. Your device settings control platform services, system backups and store diagnostics.
 
 ## What stays on your phone
 

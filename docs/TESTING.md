@@ -36,11 +36,12 @@ With a clean install and notification access, open Sleep and select **Listen for
 
 The JVM tests cover calendar scheduling, daylight saving, camera fingerprints, mission composition, check boundaries, edit protection, sensor timing and color sampling. The iOS XCTest suite covers routine rules, motion counters, color classification and image similarity. The iOS UI suite exercises the alarm editor, a mission preview and a live alarm path. Simulator behavior cannot establish physical lock-screen, sensor or microphone reliability.
 
-In the Android emulator, inspect system state as well as the UI. Use these only on a dedicated test device with synthetic alarm labels.
+Inspect the Android emulator's system state as well as the UI. Run these commands from the repository root with a dedicated test device and synthetic alarm labels.
 
 ```powershell
-adb shell dumpsys alarm | Select-String 'com.kovlen.daybreak'
-adb shell dumpsys activity services com.kovlen.daybreak
+$appId = (Select-String -Path android/app/build.gradle -Pattern "applicationId '([^']+)'").Matches[0].Groups[1].Value
+adb shell dumpsys alarm | Select-String -SimpleMatch $appId
+adb shell dumpsys activity services $appId
 adb shell dumpsys audio | Select-String 'USAGE_ALARM'
 adb shell dumpsys window | Select-String 'mCurrentFocus'
 ```

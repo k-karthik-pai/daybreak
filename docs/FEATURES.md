@@ -1,6 +1,6 @@
 # Daybreak feature map
 
-All implemented features are free. The list below compares behavior with the references, including features they sell separately. Daybreak uses its own name, artwork, recordings and code.
+Daybreak is free to use. This table shows which features are available on each platform and where Android and iPhone behave differently.
 
 | Behavior | Android | iPhone |
 | --- | --- | --- |

@@ -12,6 +12,6 @@ All users get the same features. Keep the app usable offline, without account cr
 2. Add mission definitions in Android's Alarm.java and iOS's Model.swift. Keep serialized names stable. Handle both preview and live dismissal. Use the existing check window and alternate math path where relevant.
 3. Run the [build commands](README.md#build), including `python tools/check_free.py`. That script detects common SDKs and permissions. Review new dependencies and their transitive behavior manually.
 4. Explain how you tested with the screen locked, what you could only simulate, and any differences between platforms. Use the [device checklist](docs/TESTING.md). Keep keys and production recordings out of the repository.
-5. Submit a pull request under the Apache 2.0 license. Include what changed, how to reproduce the result, accessibility implications, and any new data stored.
+5. Submit a pull request under the [MIT License](LICENSE). Include what changed, how to reproduce the result, accessibility implications, and any new data stored.
 
 Design, translations, documentation, accessibility reviews, original sounds, and reproducible alarm reliability reports are welcome.

@@ -1,4 +1,4 @@
-# Private review notes for Daybreak 0.1.0
+# Daybreak 0.1.0 review notes
 
 ## Shared walkthrough
 
